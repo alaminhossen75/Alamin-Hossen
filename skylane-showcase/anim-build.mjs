@@ -98,7 +98,12 @@ for(const f of S.fx){const [kind]=f;
    at(ok,[{transform:'scale(0)'},{transform:'scale(1.15)',offset:.6},{transform:'scale(1)'}],t+0.55,0.5,'ease-out');
    tx.forEach((e,j)=>at(e,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],t+0.8+j*0.1,0.45));}
 }
-window.__TOTAL=6;
+// 3. exit back to the opening state so the clip loops seamlessly
+const OUT=6.0;
+scr.querySelectorAll('.burst,.toast').forEach(e=>e.animate([{opacity:1},{opacity:0}],{delay:(OUT-0.35)*1000,duration:350,fill:'forwards',easing:'ease-in'}));
+S.rows.forEach(([y0,y1,m],n)=>{if(m==='s')return;const d=ROWS[n].el;
+  d.animate([{opacity:1,transform:'none'},{opacity:0,transform:m==='up'?'translateY(160px)':'translateY(-26px)'}],{delay:(OUT+n*0.045)*1000,duration:420,fill:'forwards',easing:'cubic-bezier(.5,0,.75,0)'});});
+window.__TOTAL=7;
 </script></body></html>`;
 fs.writeFileSync(here + 'anim.html', html);
 console.log('built anim.html');
