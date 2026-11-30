@@ -37,7 +37,11 @@ h3{position:absolute;left:72px;top:70px;font-size:72px;font-weight:700;letter-sp
 const SCREENS=[
  {t:'Home',img:'01-home.png',bg:'#EFEFEF',
   rows:[[0,58,'s'],[58,106],[106,170],[172,322],[324,418],[420,490],[494,628],[630,744],[744,844,'up']],
-  fx:[['spin',[178,229,215,266],1.9],['tap',[196.5,247.5],1.75],['tap',[195,454],3.3],['type',[64,440,330,468],'Dubai, next weekend',3.55]]},
+  out:14.6,
+  fx:[['spin',[178,229,215,266],1.9],['tap',[196.5,247.5],1.75],['tap',[195,454],3.1],['type',[64,440,330,468],'Dubai, next weekend',3.35],
+      ['tap',[210,137],5.4],['screen','07-hotels.png',5.6],
+      ['tap',[325,137],7.0],['screen','08-cars.png',7.2],
+      ['tap',[82,137],8.6],['home',8.8]]},
  {t:'Hotels',img:'07-hotels.png',bg:'#EFEFEF',
   rows:[[0,58,'s'],[58,106],[106,168],[172,312],[314,410],[412,480],[484,744],[744,844,'up']],
   fx:[['spin',[174,223,214,263],1.9],['tap',[194,243],1.75],['tap',[195,444],3.3],['type',[64,430,330,458],'Dubai Marina, 2 guests',3.55],['tap',[140,600],5.0],['press',[20,529,264,744],'#EFEFEF',5.15]]},
@@ -97,6 +101,14 @@ for(const f of S.fx){const [kind]=f;
    const cv=document.createElement('canvas').getContext('2d');cv.font='500 '+fs+'px Inter';const w=cv.measureText(txt).width+1;
    at(d,[{opacity:0},{opacity:1}],t,0.12,'linear');
    sp.animate([{width:'0px'},{width:w+'px'}],{delay:(t+0.2)*1000,duration:1300,easing:'steps('+txt.length+',end)',fill:'both'});}
+ if(kind==='screen'){const [,img,t]=f;const o=document.createElement('div');o.className='ovl';Object.assign(o.style,{position:'absolute',inset:0,zIndex:10});
+   const mk=(y0)=>{const c=document.createElement('div');Object.assign(c.style,{position:'absolute',left:0,top:px(y0),width:px(390),height:px(844-y0),overflow:'hidden'});
+     const im=document.createElement('img');im.src='screens/'+img;Object.assign(im.style,{position:'absolute',left:0,top:px(-y0),width:px(390),height:px(844)});c.appendChild(im);o.appendChild(c);return c;};
+   const base=mk(0),body=mk(170);scr.appendChild(o);
+   at(base,[{opacity:0},{opacity:1}],t,0.28,'ease-out');
+   at(body,[{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'none'}],t,0.5);}
+ if(kind==='home'){const [,t]=f;scr.querySelectorAll('.ovl').forEach(o=>o.animate([{opacity:1},{opacity:0}],{delay:t*1000,duration:300,fill:'forwards',easing:'ease-out'}));
+   ROWS.forEach((r,n)=>{if(n>0)r.el.animate([{transform:'translateY(22px)'},{transform:'none'}],{delay:t*1000,duration:500,fill:'forwards',easing:E,composite:'add'});});}
  if(kind==='shine'){const [,r,t]=f;const d=patch(r,'transparent',12);d.className='shine';d.style.borderRadius='40px';const b=document.createElement('i');d.appendChild(b);
    at(b,[{transform:'translateX(-140px)'},{transform:'translateX('+px(r[2]-r[0]+20)+')'}],t,0.85,'ease-in-out');}
  if(kind==='scan'){const [,r,t]=f;const d=document.createElement('div');d.className='scan';Object.assign(d.style,{left:px(r[0]),top:px(r[1]),height:px(r[3]-r[1])});scr.appendChild(d);
@@ -112,13 +124,13 @@ for(const f of S.fx){const [kind]=f;
    tx.forEach((e,j)=>at(e,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],t+0.8+j*0.1,0.45));}
 }
 // 3. exit back to the opening state so the clip loops seamlessly
-const OUT=10.5; // interactions finish by ~5.5s, then the finished design holds for 5s
+const OUT=S.out||10.5; // interactions finish, then the finished design holds for ~5-6s
 scr.querySelectorAll('.toast').forEach(e=>e.animate([{opacity:1},{opacity:0}],{delay:(OUT-0.35)*1000,duration:350,fill:'forwards',easing:'ease-in'}));
 S.rows.forEach(([y0,y1,m],n)=>{if(m==='s')return;const d=ROWS[n].el;
   d.animate([{opacity:1,transform:'none'},{opacity:0,transform:m==='up'?'translateY(160px)':'translateY(-26px)'}],{delay:(OUT+n*0.045)*1000,duration:420,fill:'forwards',easing:'cubic-bezier(.5,0,.75,0)'});});
 // the payment confirmation fades away so the finished design is what holds on screen
 scr.querySelectorAll('.burst').forEach(e=>e.animate([{opacity:1},{opacity:0}],{delay:5000,duration:500,fill:'forwards',easing:'ease-in-out'}));
-window.__TOTAL=11.5;
+window.__TOTAL=OUT+1;
 </script></body></html>`;
 fs.writeFileSync(here + 'anim.html', html);
 console.log('built anim.html');
