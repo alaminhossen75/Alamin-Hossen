@@ -116,9 +116,22 @@ function goTab(k,t){const [,, ,l,w]=TABS[k];const [,, ,l0,w0]=TABS[curTab];
 S.rows.forEach((r,n,a)=>{r[1]=n<a.length-1?a[n+1][0]:844;});
 let PG=null;const PAGES=[];const ITEMS=[];
 if(S.flow){PG=document.createElement('div');Object.assign(PG.style,{position:'absolute',inset:0,zIndex:2});scr.appendChild(PG);PAGES.push(PG);}
+// Feathered strips: neighbouring moving rows overlap by 2*FE px with opposite alpha ramps and
+// are composited additively (plus-lighter) inside an isolated layer. When aligned they sum back
+// to the exact screenshot; while moving there is never a hard edge through a card's shadow.
+const FE=9;const RW=document.createElement('div');Object.assign(RW.style,{position:'absolute',inset:0,isolation:'isolate'});scr.appendChild(RW);
+if(PG)PG.style.isolation='isolate';
+const movable=r=>r&&!['s','tabs','nav'].includes(r[2]);
+function feather(el,top,bot,h){const g=[];g.push(top?'transparent 0px':'#000 0px');if(top)g.push('#000 '+px(2*FE));if(bot)g.push('#000 calc(100% - '+px(2*FE)+')');g.push(bot?'transparent 100%':'#000 100%');
+  if(top||bot){el.style.webkitMaskImage=el.style.maskImage='linear-gradient(to bottom,'+g.join(',')+')';}el.style.mixBlendMode='plus-lighter';}
 S.rows.forEach(([y0,y1,m],n)=>{const inPage=PG&&y0>=170&&m!=='nav';
-  const d=m==='tabs'?tabRow(y0,y1):crop(0,y0,390,y1,m==='up'?3:m==='nav'?12:1,{el:inPage?PG:scr,y0:0});
-  ROWS.push({el:d,y0,y1,inPage});if(m==='s')return;
+  const pr=S.rows[n-1],nx=S.rows[n+1],same=r=>(PG&&r[0]>=170&&r[2]!=='nav')===!!inPage;
+  const fTop=movable([y0,y1,m])&&movable(pr)&&same(pr),fBot=movable([y0,y1,m])&&movable(nx)&&same(nx);
+  const ey0=fTop?y0-FE:y0,ey1=fBot?y1+FE:y1;
+  const box=(m==='tabs'||m==='nav'||m==='s')?scr:(inPage?PG:RW);
+  const d=m==='tabs'?tabRow(y0,y1):crop(0,ey0,390,ey1,m==='up'?3:m==='nav'?12:1,{el:box,y0:0});
+  if(box!==scr)feather(d,fTop,fBot);
+  ROWS.push({el:d,y0:ey0,y1:ey1,inPage});if(m==='s')return;
   const t=0.25+n*0.085;
   if(m==='items'){d.style.visibility='hidden';S.items.forEach(([x0,y0,x1,y1,pop],k)=>{const c=crop(x0,y0,x1,y1,2,{el:scr,y0:0});c.style.borderRadius='24px';ITEMS.push(c);
       if(pop)at(c,[{transform:'scale(.6)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'none',opacity:1}],0.75+k*0.06,0.6,'ease-out');
@@ -154,7 +167,8 @@ for(const f of S.fx){const [kind]=f;
    const prev=PAGES[PAGES.length-1];
    prev.animate([{transform:'none',opacity:1},{transform:'translateX('+px(-dir*36)+')',opacity:0}],{delay:t*1000,duration:340,easing:'cubic-bezier(.45,0,.55,1)',fill:'forwards'});
    pg.animate([{opacity:0},{opacity:1}],{delay:(t+0.16)*1000,duration:420,easing:'cubic-bezier(.33,0,.2,1)',fill:'both'});
-   rows.forEach(([y0,y1],j)=>{const c=document.createElement('div');Object.assign(c.style,{position:'absolute',left:0,top:px(y0),width:px(390),height:px(y1-y0),overflow:'hidden'});
+   pg.style.isolation='isolate';
+   rows.forEach(([r0,r1],j)=>{const fT=j>0,fB=j<rows.length-1,y0=fT?r0-FE:r0,y1=fB?r1+FE:r1;const c=document.createElement('div');Object.assign(c.style,{position:'absolute',left:0,top:px(y0),width:px(390),height:px(y1-y0),overflow:'hidden'});feather(c,fT,fB);
      const im=document.createElement('img');im.src='screens/'+img;Object.assign(im.style,{position:'absolute',left:0,top:px(-y0),width:px(390),height:px(844)});c.appendChild(im);pg.appendChild(c);
      c.animate([{transform:'translateX('+px(dir*44)+')'},{transform:'none'}],{delay:(t+0.16+j*0.045)*1000,duration:780,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'});});
    PAGES.push(pg);}
