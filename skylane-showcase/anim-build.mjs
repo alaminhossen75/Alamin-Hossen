@@ -25,6 +25,10 @@ h3{position:absolute;left:72px;top:70px;font-size:72px;font-weight:700;letter-sp
 .burst .ring{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%)}
 .burst .core{position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:#FFFFFF;display:grid;place-items:center;box-shadow:0 14px 30px rgba(120,30,0,.25)}
 .burst .core svg{width:56px;height:56px}
+.burst .glow{position:absolute;left:50%;top:44%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 65%)}
+.burst .wave{position:absolute;left:50%;top:50%;width:112px;height:112px;border-radius:50%;border:3px solid rgba(255,255,255,.7);transform:translate(-50%,-50%);opacity:0}
+.burst .chip{display:inline-block;font-style:normal;font-size:15px;font-weight:600;color:#fff;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:8px 16px;margin-top:16px}
+.burst .stage{perspective:600px}
 .burst .cf{position:absolute;left:50%;top:50%;width:14px;height:6px;border-radius:2px}
 .burst b{display:block;font-size:30px;font-weight:700;letter-spacing:-.04em;margin-top:6px}
 .burst s{display:block;text-decoration:none;font-size:17px;color:rgba(255,255,255,.85);margin-top:8px}
@@ -58,7 +62,7 @@ const SCREENS=[
   rows:[[0,58,'s'],[58,110],[112,844,'plane']],
   fx:[['seat',[38,604,78,644],2.65],['tap',[58,624],2.5],['tap',[195,781],3.95],['press',[20,752,370,810],'#FFFFFF',4.1],['shine',[20,752,370,810],4.55]]},
  {t:'Review & pay',img:'05-review-pay.png',bg:'#EFEFEF',
-  rows:[[0,58,'s'],[58,112],[118,322],[328,522],[528,652],[660,734],[744,844,'up']],
+  rows:[[0,58,'s'],[58,112],[118,331],[331,530],[530,661],[661,750],[750,844,'up']],
   out:11.3,
   fx:[['tap',[195,781],2.35],['press',[20,752,370,810],'#EFEFEF',2.5],['burst',[195,781],2.8]]},
  {t:'Boarding pass',img:'06-boarding-pass.png',bg:'#EFEFEF',
@@ -177,26 +181,35 @@ for(const f of S.fx){const [kind]=f;
  if(kind==='toast'){const [,t]=f;const d=document.createElement('div');d.className='toast';d.innerHTML=CHECK.replace('#FF5A1F','#1F9D55')+'Added to Wallet';scr.appendChild(d);
    d.animate([{transform:'translate(-50%,-120px)',opacity:0},{transform:'translate(-50%,0)',opacity:1}],{delay:t*1000,duration:550,fill:'both',easing:'cubic-bezier(.2,.9,.3,1.2)'});}
  if(kind==='burst'){const [,[x,y],t]=f;const d=document.createElement('div');d.className='burst';
-   d.innerHTML='<div><div class="stage"><span class="ring r1"></span><span class="ring r2"></span><span class="core"><svg viewBox="0 0 24 24" fill="none"><path d="M5.5 12.5L10 17L18.5 7.5" stroke="#FF5A1F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span></div><b>Booking confirmed</b><s>PNR 7KQ2LM · Seat 14A</s></div>';scr.appendChild(d);
+   d.innerHTML='<div class="glow"></div><div><div class="stage"><span class="ring r1"></span><span class="ring r2"></span><span class="wave w1"></span><span class="wave w2"></span><span class="core"><svg viewBox="0 0 24 24" fill="none"><path d="M5.5 12.5L10 17L18.5 7.5" stroke="#FF5A1F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span></div><b>Booking confirmed</b><s>PNR 7KQ2LM · Seat 14A</s><em class="chip">Boarding 09:05 · Gate B12</em></div>';scr.appendChild(d);
    const c='at '+px(x)+' '+px(y);
    d.animate([{clipPath:'circle(0px '+c+')'},{clipPath:'circle(1300px '+c+')'}],{delay:t*1000,duration:650,fill:'both',easing:'cubic-bezier(.65,0,.35,1)'});
-   const r1=d.querySelector('.r1'),r2=d.querySelector('.r2'),core=d.querySelector('.core'),chk=d.querySelector('path');
-   Object.assign(r1.style,{width:'290px',height:'290px',background:'rgba(255,255,255,.14)'});Object.assign(r2.style,{width:'200px',height:'200px',background:'rgba(255,255,255,.22)'});
+   const Q=q=>d.querySelector(q);const r1=Q('.r1'),r2=Q('.r2'),core=Q('.core'),chk=Q('path'),glow=Q('.glow');
+   Object.assign(r1.style,{width:'290px',height:'290px',background:'rgba(255,255,255,.12)'});Object.assign(r2.style,{width:'200px',height:'200px',background:'rgba(255,255,255,.2)'});
    const T0=t+0.5;
-   at(core,[{transform:'scale(0)'},{transform:'scale(1.18)',offset:.6},{transform:'scale(1)'}],T0,0.55,'cubic-bezier(.34,1.56,.64,1)');
-   at(r2,[{transform:'translate(-50%,-50%) scale(0)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],T0+0.12,0.7,'cubic-bezier(.16,1,.3,1)');
-   at(r1,[{transform:'translate(-50%,-50%) scale(0)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],T0+0.22,0.8,'cubic-bezier(.16,1,.3,1)');
-   [r1,r2].forEach((r,k)=>r.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(1.06)'},{transform:'translate(-50%,-50%) scale(1)'}],{delay:(T0+1.1+k*0.15)*1000,duration:1400,iterations:2,easing:'ease-in-out',composite:'replace'}));
-   chk.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{delay:(T0+0.38)*1000,duration:420,fill:'both',easing:'cubic-bezier(.65,0,.35,1)'});
-   // confetti burst in brand colours
-   const st=d.querySelector('.stage');const COLS=['#FFFFFF','#FFE8DE','#141414','#FFD2BF','#FFFFFF','#FFF4EC','#2A2A2A'];let seed=11;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
-   for(let n=0;n<46;n++){const p=document.createElement('i');p.className='cf';const w=8+rnd()*9,h=4+rnd()*4;Object.assign(p.style,{width:w+'px',height:h+'px',margin:(-h/2)+'px 0 0 '+(-w/2)+'px',background:COLS[n%COLS.length],opacity:0});st.appendChild(p);
-     const ang=rnd()*Math.PI*2,rad=150+rnd()*170,dx=Math.cos(ang)*rad,dy=Math.sin(ang)*rad*0.75,rot=(rnd()*2-1)*540,fall=60+rnd()*90,del=T0+0.28+rnd()*0.12;
-     p.animate([{transform:'translate(0,0) rotate(0deg) scale(.4)',opacity:0},{transform:'translate('+dx*0.55+'px,'+dy*0.55+'px) rotate('+rot*0.4+'deg) scale(1)',opacity:1,offset:.25},
-       {transform:'translate('+dx+'px,'+dy+'px) rotate('+rot*0.8+'deg) scale(1)',opacity:1,offset:.6},{transform:'translate('+dx*1.05+'px,'+(dy+fall)+'px) rotate('+rot+'deg) scale(1)',opacity:1}],
-       {delay:del*1000,duration:2200,fill:'both',easing:'cubic-bezier(.2,.8,.3,1)'});}
-   const tx=[...d.querySelectorAll('b,s')];
-   tx.forEach((e,j)=>at(e,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],T0+0.55+j*0.1,0.5));}
+   at(glow,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)'}],T0-0.1,0.9,'ease-out');
+   at(core,[{transform:'scale(0) rotate(-25deg)'},{transform:'scale(1.2) rotate(6deg)',offset:.6},{transform:'scale(1) rotate(0)'}],T0,0.6,'cubic-bezier(.34,1.56,.64,1)');
+   core.animate([{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(1)'}],{delay:(T0+0.85)*1000,duration:420,easing:'ease-in-out',composite:'add'});
+   [Q('.w1'),Q('.w2')].forEach((w,k)=>w.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:.9},{transform:'translate(-50%,-50%) scale(3.4)',opacity:0}],{delay:(T0+0.08+k*0.32)*1000,duration:1100,fill:'both',easing:'cubic-bezier(.16,1,.3,1)'}));
+   at(r2,[{transform:'translate(-50%,-50%) scale(0)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],T0+0.12,0.75,'cubic-bezier(.16,1,.3,1)');
+   at(r1,[{transform:'translate(-50%,-50%) scale(0)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],T0+0.24,0.85,'cubic-bezier(.16,1,.3,1)');
+   [r1,r2].forEach((r,k)=>r.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{delay:(T0+1.2+k*0.18)*1000,duration:1300,iterations:2,easing:'ease-in-out',composite:'add'}));
+   chk.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{delay:(T0+0.4)*1000,duration:440,fill:'both',easing:'cubic-bezier(.65,0,.35,1)'});
+   const st=Q('.stage');const COLS=['#FFFFFF','#FFE8DE','#141414','#FFD2BF','#FFFFFF','#FFF4EC','#2A2A2A','#FFFFFF'];let seed=11;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+   const piece=()=>{const p=document.createElement('i');p.className='cf';const k=rnd();let w,h,r;
+     if(k<0.45){w=5+rnd()*4;h=14+rnd()*10;r='2px';}else if(k<0.8){w=h=7+rnd()*5;r='2px';}else{w=h=7+rnd()*4;r='50%';}
+     Object.assign(p.style,{width:w+'px',height:h+'px',margin:(-h/2)+'px 0 0 '+(-w/2)+'px',borderRadius:r,background:COLS[Math.floor(rnd()*COLS.length)],opacity:0});st.appendChild(p);return p;};
+   // wave 1: radial burst from the check
+   for(let n=0;n<54;n++){const p=piece();const ang=rnd()*Math.PI*2,rad=140+rnd()*190,dx=Math.cos(ang)*rad,dy=Math.sin(ang)*rad*0.8,rot=(rnd()*2-1)*720,fall=80+rnd()*120,del=T0+0.3+rnd()*0.1,flip=(rnd()<.5?1:-1)*(360+rnd()*540);
+     p.animate([{transform:'translate(0,0) rotate(0deg) rotateX(0deg) scale(.3)',opacity:0},{transform:'translate('+dx*0.6+'px,'+dy*0.6+'px) rotate('+rot*0.35+'deg) rotateX('+flip*0.3+'deg) scale(1)',opacity:1,offset:.2},
+       {transform:'translate('+dx+'px,'+dy+'px) rotate('+rot*0.7+'deg) rotateX('+flip*0.7+'deg) scale(1)',opacity:1,offset:.55},{transform:'translate('+(dx*1.06+(rnd()*2-1)*20)+'px,'+(dy+fall)+'px) rotate('+rot+'deg) rotateX('+flip+'deg) scale(.9)',opacity:.9}],
+       {delay:del*1000,duration:2400,fill:'both',easing:'cubic-bezier(.15,.85,.3,1)'});}
+   // wave 2: confetti rain drifting down from the top with a sway
+   for(let n=0;n<36;n++){const p=piece();const x0=(rnd()*2-1)*250,sway=18+rnd()*26,rot=(rnd()*2-1)*600,flip=360+rnd()*720,del=T0+0.75+rnd()*1.1,dur=2.2+rnd()*0.9;
+     const kf=[];for(let k=0;k<=6;k++){const q=k/6;kf.push({transform:'translate('+(x0+Math.sin(q*Math.PI*2+n)*sway)+'px,'+(-460+q*900)+'px) rotate('+rot*q+'deg) rotateY('+flip*q+'deg)',opacity:k===0?0:1,offset:q});}
+     p.animate(kf,{delay:del*1000,duration:dur*1000,fill:'both',easing:'linear'});}
+   const tx=[...d.querySelectorAll('b,s,.chip')];
+   tx.forEach((e,j)=>at(e,[{opacity:0,transform:'translateY(18px)',filter:'blur(8px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],T0+0.6+j*0.12,0.6,'cubic-bezier(.16,1,.3,1)'));}
 }
 // 3. exit back to the opening state so the clip loops seamlessly
 const OUT=S.out||10.5; // interactions finish, then the finished design holds for ~5-6s
