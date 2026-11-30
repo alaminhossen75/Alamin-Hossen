@@ -37,7 +37,7 @@ h3{position:absolute;left:72px;top:70px;font-size:72px;font-weight:700;letter-sp
 const SCREENS=[
  {t:'Home',img:'01-home.png',bg:'#EFEFEF',
   rows:[[0,58,'s'],[58,106],[106,170],[172,322],[324,418],[420,490],[494,628],[630,744],[744,844,'up']],
-  fx:[['spin',[178,229,215,266],1.9],['tap',[196.5,247.5],1.75],['tap',[195,454],3.55],['press',[20,425,370,484],'#EFEFEF',3.7]]},
+  fx:[['spin',[178,229,215,266],1.9],['tap',[196.5,247.5],1.75],['tap',[195,454],3.3],['type',[64,440,330,468],'Dubai, next weekend',3.55]]},
  {t:'Flight options',img:'02-flight-options.png',bg:'#EFEFEF',
   rows:[[0,58,'s'],[58,110],[112,178],[180,280],[284,438],[440,592],[594,744],[744,844,'up']],
   fx:[['tap',[195,362],1.9],['press',[20,291,370,434],'#EFEFEF',2.05],['tap',[195,788],3.45],['press',[20,760,370,816],'#EFEFEF',3.6],['shine',[20,760,370,816],4.1]]},
@@ -66,7 +66,9 @@ function crop(x0,y0,x1,y1,z=1,h=host(y0,y1)){const d=document.createElement('div
   const im=document.createElement('img');im.src=src;Object.assign(im.style,{left:px(-x0),top:px(-y0),width:px(390),height:px(844)});d.appendChild(im);h.el.appendChild(d);return d;}
 function patch(r,bg,z){const h=host(r[1],r[3]);const d=document.createElement('div');d.className='patch';Object.assign(d.style,{left:px(r[0]),top:px(r[1]-h.y0),width:px(r[2]-r[0]),height:px(r[3]-r[1]),background:bg,zIndex:z});h.el.appendChild(d);return d;}
 const at=(el,kf,t,dur,ease=E)=>el.animate(kf,{delay:t*1000,duration:dur*1000,easing:ease,fill:'both'});
-// 1. sections build in
+// 1. sections build in. Rows are made contiguous (each ends where the next begins) so no
+// strip of bare background cuts through a card's shadow once everything has settled.
+S.rows.forEach((r,n,a)=>{r[1]=n<a.length-1?a[n+1][0]:844;});
 S.rows.forEach(([y0,y1,m],n)=>{const d=crop(0,y0,390,y1,m==='up'?3:1,{el:scr,y0:0});ROWS.push({el:d,y0,y1});if(m==='s')return;
   const t=0.25+n*0.085;
   if(m==='up')at(d,[{transform:'translateY(160px)',opacity:0},{transform:'none',opacity:1}],t+0.1,0.75);
@@ -84,6 +86,11 @@ for(const f of S.fx){const [kind]=f;
    at(pick,[{transform:'scale(.6)',opacity:0},{transform:'scale(1.18)',opacity:1,offset:.55},{transform:'scale(1)',opacity:1}],t,0.5,'ease-out');
    const s=patch([r[0],r[1],r[2],r[3]-4],'#FFFFFF',7);Object.assign(s.style,{border:'2px solid #CFCFCF',borderRadius:'15px',display:'grid',placeItems:'center',font:'600 16px Inter',color:'#141414'});s.textContent='14A';
    at(s,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.7)'}],t-0.05,0.25,'ease-in');}
+ if(kind==='type'){const [,r,txt,t]=f;const d=patch(r,'linear-gradient(90deg,#FDFDFD,#FAFAFA)',6);Object.assign(d.style,{display:'flex',alignItems:'center',paddingLeft:'4px'});
+   const sp=document.createElement('span');sp.textContent=txt;const fs=15*K;Object.assign(sp.style,{font:'500 '+fs+'px Inter',color:'#141414',letterSpacing:'-.01em',whiteSpace:'nowrap',overflow:'hidden',display:'inline-block',borderRight:'2px solid #FF5A1F',paddingRight:'2px',lineHeight:1.3});d.appendChild(sp);
+   const cv=document.createElement('canvas').getContext('2d');cv.font='500 '+fs+'px Inter';const w=cv.measureText(txt).width+1;
+   at(d,[{opacity:0},{opacity:1}],t,0.12,'linear');
+   sp.animate([{width:'0px'},{width:w+'px'}],{delay:(t+0.2)*1000,duration:1300,easing:'steps('+txt.length+',end)',fill:'both'});}
  if(kind==='shine'){const [,r,t]=f;const d=patch(r,'transparent',12);d.className='shine';d.style.borderRadius='40px';const b=document.createElement('i');d.appendChild(b);
    at(b,[{transform:'translateX(-140px)'},{transform:'translateX('+px(r[2]-r[0]+20)+')'}],t,0.85,'ease-in-out');}
  if(kind==='scan'){const [,r,t]=f;const d=document.createElement('div');d.className='scan';Object.assign(d.style,{left:px(r[0]),top:px(r[1]),height:px(r[3]-r[1])});scr.appendChild(d);
