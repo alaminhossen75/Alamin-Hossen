@@ -37,7 +37,7 @@ if (preview) {
     await page.screenshot({ path: `${dir}/${String(f).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 94 });
     if (f % 150 === 0) console.log(`frame ${f}/${n}`);
   }
-  execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(fps), '-i', `${dir}/%05d.jpg`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', here + (process.env.OUT || 'skylane-reel.mp4')]);
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(fps), '-i', `${dir}/%05d.jpg`, '-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-crf', String(process.env.CRF || 16), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', here + (process.env.OUT || 'skylane-reel.mp4')]);
   fs.rmSync(dir, { recursive: true, force: true });
   console.log('wrote video', { frames: n, seconds: total });
 }
