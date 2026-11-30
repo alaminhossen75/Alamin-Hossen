@@ -31,7 +31,7 @@ h3{position:absolute;left:72px;top:70px;font-size:72px;font-weight:700;letter-sp
 .shine{position:absolute;overflow:hidden;z-index:12;pointer-events:none}
 .shine i{position:absolute;top:0;bottom:0;width:120px;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0))}
 </style></head><body>
-<h3 id="ttl"></h3><span class="cnt"><b id="num"></b>/8</span>
+<h3 id="ttl"></h3><span class="cnt"><b id="num"></b>/6</span>
 <div class="phone"><span class="side"></span><div class="scr" id="scr"></div></div>
 <script>
 const SCREENS=[
@@ -42,15 +42,12 @@ const SCREENS=[
       ['tap',[207,137],5.35],['tab',1,5.5],['page','07-hotels.png',[[170,312],[312,412],[412,484],[484,844]],5.5,1],
       ['tap',[324,137],7.05],['tab',2,7.2],['page','08-cars.png',[[170,322],[322,422],[422,494],[494,844]],7.2,1],
       ['tap',[82,137],8.75],['tab',0,8.9],['back',8.9]]},
- {t:'Hotels',img:'07-hotels.png',bg:'#EFEFEF',
-  rows:[[0,58,'s'],[58,106],[106,168],[172,312],[314,410],[412,480],[484,744],[744,844,'up']],
-  fx:[['spin',[174,223,214,263],1.9],['tap',[194,243],1.75],['tap',[195,444],3.3],['type',[64,430,330,458],'Dubai Marina, 2 guests',3.55],['tap',[140,600],5.0],['press',[20,529,264,744],'#EFEFEF',5.15]]},
- {t:'Cars',img:'08-cars.png',bg:'#EFEFEF',
-  rows:[[0,58,'s'],[58,106],[106,168],[172,322],[324,420],[422,490],[494,744],[744,844,'up']],
-  fx:[['spin',[175,227,215,267],1.9],['tap',[195,247],1.75],['tap',[195,454],3.3],['type',[64,440,330,468],'DXB Airport, 4 days',3.55],['tap',[140,610],5.0],['press',[20,539,264,744],'#EFEFEF',5.15]]},
  {t:'Flight options',img:'02-flight-options.png',bg:'#EFEFEF',
-  rows:[[0,58,'s'],[58,110],[112,178],[180,280],[284,438],[440,592],[594,744],[744,844,'up']],
-  fx:[['tap',[195,362],1.9],['press',[20,291,370,434],'#EFEFEF',2.05],['tap',[195,788],3.45],['press',[20,760,370,816],'#EFEFEF',3.6],['shine',[20,760,370,816],4.1]]},
+  rows:[[0,58,'s'],[58,110],[112,178],[180,282,'items'],[284,440,'card'],[440,594,'card'],[594,744,'card'],[744,844,'up']],
+  items:[[16,185,62,271],[68,185,114,271],[120,185,166,271],[171,185,219,271,'pop'],[224,185,270,271],[276,185,322,271],[328,185,374,271]],
+  fx:[['route',[96,375,298,403],'#FDFCFC',[183,376,209,402],1.35],['route',[86,528,298,556],'#F9F9F9',[179,529,205,555],1.5],['route',[96,681,298,709],'#F9F9F9',[183,682,209,708],1.65],
+      ['count',[296,303,356,330],'#FEFDFC',[289,301,312,324,333,338],0.95],
+      ['tap',[195,362],2.9],['press',[20,291,370,434],'#EFEFEF',3.05],['tap',[195,788],4.0],['press',[20,760,370,816],'#EFEFEF',4.15],['shine',[20,760,370,816],4.6]]},
  {t:'Flight details',img:'03-flight-details.png',bg:'#EFEFEF',
   rows:[[0,58,'s'],[58,110],[114,180],[184,228],[230,282],[290,358],[386,612],[618,844]],
   fx:[['cover',[16,186,222,228],'#EFEFEF','#CFCFCF',1.35,0.9],['cover',[40,540,330,568],'#F8F8F8','#EEEEEE',2.35,0.9],['tap',[195,324],3.9],['press',[20,297,370,352],'#EFEFEF',4.05]]},
@@ -63,6 +60,12 @@ const SCREENS=[
  {t:'Boarding pass',img:'06-boarding-pass.png',bg:'#EFEFEF',
   rows:[[0,58,'s'],[58,110],[118,156],[166,616,'up'],[624,690]],
   fx:[['scan',[58,508,334,568],1.9],['tap',[104,656],3.65],['press',[20,632,189,681],'#EFEFEF',3.8],['toast',4.05]]},
+ {t:'Hotels',img:'07-hotels.png',bg:'#EFEFEF',
+  rows:[[0,58,'s'],[58,106],[106,168],[172,312],[314,410],[412,480],[484,744],[744,844,'up']],
+  fx:[['spin',[174,223,214,263],1.9],['tap',[194,243],1.75],['tap',[195,444],3.3],['type',[64,430,330,458],'Dubai Marina, 2 guests',3.55],['tap',[140,600],5.0],['press',[20,529,264,744],'#EFEFEF',5.15]]},
+ {t:'Cars',img:'08-cars.png',bg:'#EFEFEF',
+  rows:[[0,58,'s'],[58,106],[106,168],[172,322],[324,420],[422,490],[494,744],[744,844,'up']],
+  fx:[['spin',[175,227,215,267],1.9],['tap',[195,247],1.75],['tap',[195,454],3.3],['type',[64,440,330,468],'DXB Airport, 4 days',3.55],['tap',[140,610],5.0],['press',[20,539,264,744],'#EFEFEF',5.15]]},
 ];
 const i=+(new URLSearchParams(location.search).get('s')||0);const S=SCREENS[i];
 document.getElementById('ttl').textContent=S.t;document.getElementById('num').textContent=i+1;
@@ -102,12 +105,16 @@ function goTab(k,t){const [,, ,l,w]=TABS[k];const [,, ,l0,w0]=TABS[curTab];
 // 1. sections build in. Rows are made contiguous (each ends where the next begins) so no
 // strip of bare background cuts through a card's shadow once everything has settled.
 S.rows.forEach((r,n,a)=>{r[1]=n<a.length-1?a[n+1][0]:844;});
-let PG=null;const PAGES=[];
+let PG=null;const PAGES=[];const ITEMS=[];
 if(S.flow){PG=document.createElement('div');Object.assign(PG.style,{position:'absolute',inset:0,zIndex:2});scr.appendChild(PG);PAGES.push(PG);}
 S.rows.forEach(([y0,y1,m],n)=>{const inPage=PG&&y0>=170&&m!=='nav';
   const d=m==='tabs'?tabRow(y0,y1):crop(0,y0,390,y1,m==='up'?3:m==='nav'?12:1,{el:inPage?PG:scr,y0:0});
   ROWS.push({el:d,y0,y1,inPage});if(m==='s')return;
   const t=0.25+n*0.085;
+  if(m==='items'){d.style.visibility='hidden';S.items.forEach(([x0,y0,x1,y1,pop],k)=>{const c=crop(x0,y0,x1,y1,2,{el:scr,y0:0});c.style.borderRadius='24px';ITEMS.push(c);
+      if(pop)at(c,[{transform:'scale(.6)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'none',opacity:1}],0.75+k*0.06,0.6,'ease-out');
+      else at(c,[{transform:'translateX(60px)',opacity:0},{transform:'none',opacity:1}],0.45+k*0.06,0.6);});return;}
+  if(m==='card'){at(d,[{transform:'translateY(60px) scale(.94)',opacity:0},{transform:'none',opacity:1}],0.55+(n-4)*0.12,0.75,'cubic-bezier(.16,1,.3,1)');return;}
   if(m==='up'||m==='nav')at(d,[{transform:'translateY(160px)',opacity:0},{transform:'none',opacity:1}],t+0.1,0.75);
   else at(d,[{transform:'translateY(34px)',opacity:0},{transform:'none',opacity:1}],t,0.62);});
 // 2. interaction
@@ -142,6 +149,14 @@ for(const f of S.fx){const [kind]=f;
    PAGES.slice(1,-1).forEach(p=>p.animate([{opacity:0},{opacity:0}],{delay:t*1000,duration:10,fill:'forwards'}));
    PG.animate([{transform:'none',opacity:0},{transform:'none',opacity:1}],{delay:(t+0.2)*1000,duration:300,easing:'ease-out',fill:'forwards'});
    ROWS.filter(r=>r.inPage).forEach((r,j)=>r.el.animate([{transform:'translateX('+px(-60)+')'},{transform:'translateX(0px)'}],{delay:(t+0.2+j*0.05)*1000,duration:620,easing:OUTQ,fill:'forwards',composite:'add'}));}
+ if(kind==='route'){const [,r,bg,pl,t]=f;const d=patch(r,bg,4);
+   at(d,[{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 0 0 100%)'}],t,0.75,'cubic-bezier(.45,0,.2,1)');
+   const c=crop(...pl,5);c.style.borderRadius='50%';at(c,[{transform:'scale(0) rotate(-40deg)',opacity:0},{transform:'scale(1.3) rotate(8deg)',opacity:1,offset:.6},{transform:'none',opacity:1}],t+0.32,0.55,'ease-out');}
+ if(kind==='count'){const [,r,bg,vals,t]=f;const d=patch(r,bg,6);Object.assign(d.style,{display:'flex',alignItems:'center',justifyContent:'flex-end'});
+   const box=document.createElement('div');Object.assign(box.style,{position:'relative',width:'100%',height:'100%'});d.appendChild(box);
+   const step=0.11;vals.forEach((v,k)=>{const sp=document.createElement('span');sp.textContent='$'+v;Object.assign(sp.style,{position:'absolute',right:px(356-350),top:'50%',transform:'translateY(-52%)',font:'700 '+(23*K)+'px Inter',letterSpacing:'-.03em',color:'#141414',opacity:0});box.appendChild(sp);
+     const on=t+k*step,last=k===vals.length-1;sp.animate(last?[{opacity:0},{opacity:1}]:[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.9},{opacity:0}],{delay:on*1000,duration:(last?0.05:step)*1000,fill:last?'forwards':'none'});});
+   d.animate([{opacity:1},{opacity:0}],{delay:(t+vals.length*step+0.35)*1000,duration:200,fill:'forwards'});}
  if(kind==='shine'){const [,r,t]=f;const d=patch(r,'transparent',12);d.className='shine';d.style.borderRadius='40px';const b=document.createElement('i');d.appendChild(b);
    at(b,[{transform:'translateX(-140px)'},{transform:'translateX('+px(r[2]-r[0]+20)+')'}],t,0.85,'ease-in-out');}
  if(kind==='scan'){const [,r,t]=f;const d=document.createElement('div');d.className='scan';Object.assign(d.style,{left:px(r[0]),top:px(r[1]),height:px(r[3]-r[1])});scr.appendChild(d);
@@ -161,6 +176,7 @@ const OUT=S.out||10.5; // interactions finish, then the finished design holds fo
 scr.querySelectorAll('.toast').forEach(e=>e.animate([{opacity:1},{opacity:0}],{delay:(OUT-0.35)*1000,duration:350,fill:'forwards',easing:'ease-in'}));
 S.rows.forEach(([y0,y1,m],n)=>{if(m==='s')return;const d=ROWS[n].el;
   d.animate([{opacity:1,transform:'none'},{opacity:0,transform:(m==='up'||m==='nav')?'translateY(160px)':'translateY(-26px)'}],{delay:(OUT+n*0.045)*1000,duration:420,fill:'forwards',easing:'cubic-bezier(.5,0,.75,0)'});});
+ITEMS.forEach((c,k)=>c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-40px)'}],{delay:(OUT+k*0.03)*1000,duration:380,fill:'forwards',easing:'cubic-bezier(.5,0,.75,0)'}));
 // the payment confirmation fades away so the finished design is what holds on screen
 scr.querySelectorAll('.burst').forEach(e=>e.animate([{opacity:1},{opacity:0}],{delay:5000,duration:500,fill:'forwards',easing:'ease-in-out'}));
 window.__TOTAL=OUT+1;
