@@ -26,9 +26,14 @@ if (preview) {
 } else {
   const dir = here + 'frames';
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
-  const n = Math.round(total * fps);
+  // thumbnail: the clip opens on the finished design for THUMB seconds (default 0.3s),
+  // so the video preview shows the design, then the animation plays from the start
+  const thumb = Number(process.env.THUMB ?? 0.3);
+  const hold = await page.evaluate(() => window.__HOLD);
+  const pre = hold != null ? Math.round(thumb * fps) : 0;
+  const n = pre + Math.round(total * fps);
   for (let f = 0; f < n; f++) {
-    await seek(f / fps);
+    await seek(f < pre ? hold : (f - pre) / fps);
     await page.screenshot({ path: `${dir}/${String(f).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 94 });
     if (f % 150 === 0) console.log(`frame ${f}/${n}`);
   }
