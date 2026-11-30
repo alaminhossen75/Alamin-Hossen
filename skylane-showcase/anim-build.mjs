@@ -140,7 +140,7 @@ for(const f of S.fx){const [kind]=f;
  if(kind==='back'){const [,t]=f;const cur=PAGES[PAGES.length-1];
    cur.animate([{transform:'none',opacity:1},{transform:'translateX('+px(50)+')',opacity:0}],{delay:t*1000,duration:260,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
    PAGES.slice(1,-1).forEach(p=>p.animate([{opacity:0},{opacity:0}],{delay:t*1000,duration:10,fill:'forwards'}));
-   PG.animate([{opacity:0},{opacity:1}],{delay:(t+0.2)*1000,duration:300,easing:'ease-out',fill:'forwards'});
+   PG.animate([{transform:'none',opacity:0},{transform:'none',opacity:1}],{delay:(t+0.2)*1000,duration:300,easing:'ease-out',fill:'forwards'});
    ROWS.filter(r=>r.inPage).forEach((r,j)=>r.el.animate([{transform:'translateX('+px(-60)+')'},{transform:'translateX(0px)'}],{delay:(t+0.2+j*0.05)*1000,duration:620,easing:OUTQ,fill:'forwards',composite:'add'}));}
  if(kind==='shine'){const [,r,t]=f;const d=patch(r,'transparent',12);d.className='shine';d.style.borderRadius='40px';const b=document.createElement('i');d.appendChild(b);
    at(b,[{transform:'translateX(-140px)'},{transform:'translateX('+px(r[2]-r[0]+20)+')'}],t,0.85,'ease-in-out');}
