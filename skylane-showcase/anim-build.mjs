@@ -66,8 +66,8 @@ const SCREENS=[
   out:11.3,
   fx:[['tap',[195,781],2.35],['press',[20,752,370,810],'#EFEFEF',2.5],['burst',[195,781],2.8]]},
  {t:'Boarding pass',img:'06-boarding-pass.png',bg:'#EFEFEF',
-  rows:[[0,58,'s'],[58,110],[118,156],[166,616,'up'],[624,690]],
-  fx:[['scan',[58,508,334,568],1.9],['tap',[104,656],3.65],['press',[20,632,189,681],'#EFEFEF',3.8],['toast',4.05]]},
+  rows:[[0,58,'s'],[58,116],[116,166,'pill'],[166,624,'ticket'],[624,844,'late']],
+  fx:[['fly',[186,249,207,270],'#141414',1.3],['scan',[58,508,334,568],2.05],['tap',[104,656],3.65],['press',[20,632,189,681],'#EFEFEF',3.8],['toast',4.05]]},
  {t:'Hotels',img:'07-hotels.png',bg:'#EFEFEF',
   rows:[[0,58,'s'],[58,106],[106,168],[172,312],[314,410],[412,480],[484,744],[744,844,'up']],
   fx:[['spin',[174,223,214,263],1.9],['tap',[194,243],1.75],['tap',[195,444],3.3],['type',[64,430,330,458],'Dubai Marina, 2 guests',3.55],['tap',[140,600],5.0],['press',[20,529,264,744],'#EFEFEF',5.15]]},
@@ -125,6 +125,9 @@ S.rows.forEach(([y0,y1,m],n)=>{const inPage=PG&&y0>=170&&m!=='nav';
       else at(c,[{transform:'translateX(60px)',opacity:0},{transform:'none',opacity:1}],0.45+k*0.06,0.6);});return;}
   if(m==='plane'){at(d,[{transform:'translateY('+px(760)+')'},{transform:'none'}],0.35,1.25,'cubic-bezier(.16,1,.3,1)');
     at(d,[{opacity:0},{opacity:1}],0.35,0.25,'linear');return;}
+  if(m==='ticket'){d.style.transformOrigin='50% 100%';at(d,[{transform:'perspective(1400px) translateY('+px(360)+') rotateX(24deg) scale(.9)',opacity:0},{transform:'perspective(1400px) translateY(0) rotateX(0deg) scale(1)',opacity:1}],0.42,1.2,'cubic-bezier(.16,1,.3,1)');return;}
+  if(m==='pill'){at(d,[{transform:'scale(.6)',opacity:0},{transform:'scale(1.06)',opacity:1,offset:.6},{transform:'none',opacity:1}],0.95,0.6,'cubic-bezier(.34,1.56,.64,1)');return;}
+  if(m==='late'){at(d,[{transform:'translateY(40px)',opacity:0},{transform:'none',opacity:1}],1.15,0.7,'cubic-bezier(.16,1,.3,1)');return;}
   if(m==='card'){at(d,[{transform:'translateY(60px) scale(.94)',opacity:0},{transform:'none',opacity:1}],0.55+(n-4)*0.12,0.75,'cubic-bezier(.16,1,.3,1)');return;}
   if(m==='up'||m==='nav')at(d,[{transform:'translateY(160px)',opacity:0},{transform:'none',opacity:1}],S.rows.some(r=>r[2]==='plane')?1.35:t+0.1,0.75);
   else at(d,[{transform:'translateY(34px)',opacity:0},{transform:'none',opacity:1}],t,0.62);});
@@ -172,6 +175,8 @@ for(const f of S.fx){const [kind]=f;
    const c=crop(...r,6,{el:scr,y0:0});STRIPS.unshift({el:c,x0:r[0],y0:r[1],y1:r[3]});
    at(c,[{transform:'translateY('+px(140)+')',opacity:0},{transform:'none',opacity:1}],t,0.8,'cubic-bezier(.16,1,.3,1)');
    c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY('+px(140)+')'}],{delay:(S.out||10.5)*1000,duration:420,fill:'forwards',easing:'cubic-bezier(.5,0,.75,0)'});}
+ if(kind==='fly'){const [,r,bg,t]=f;patch(r,bg,4);const c=crop(...r,5);
+   at(c,[{transform:'translateX('+px(-95)+') scale(.7)',opacity:0},{transform:'translateX('+px(-30)+') scale(1)',opacity:1,offset:.45},{transform:'none',opacity:1}],t,0.9,'cubic-bezier(.22,1,.36,1)');}
  if(kind==='rise'){const [,r,rows,t]=f;patch(r,'#FFFFFF',2);
    rows.forEach(([y0,y1],k)=>{const c=crop(r[0]+4,y0,r[2]-4,y1,3);STRIPS.push({el:c,x0:r[0]+4,y0,y1});at(c,[{transform:'translateY('+px(110)+')',opacity:0},{transform:'none',opacity:1}],t+k*0.09,0.85,'cubic-bezier(.16,1,.3,1)');});}
  if(kind==='shine'){const [,r,t]=f;const d=patch(r,'transparent',12);d.className='shine';d.style.borderRadius='40px';const b=document.createElement('i');d.appendChild(b);
@@ -179,7 +184,7 @@ for(const f of S.fx){const [kind]=f;
  if(kind==='scan'){const [,r,t]=f;const d=document.createElement('div');d.className='scan';Object.assign(d.style,{left:px(r[0]),top:px(r[1]),height:px(r[3]-r[1])});scr.appendChild(d);
    d.animate([{opacity:0,transform:'translateX(0)'},{opacity:1,offset:.1},{opacity:1,transform:'translateX('+px(r[2]-r[0])+')',offset:.9},{opacity:0,transform:'translateX('+px(r[2]-r[0])+')'}],{delay:t*1000,duration:1300,fill:'both',easing:'ease-in-out'});}
  if(kind==='toast'){const [,t]=f;const d=document.createElement('div');d.className='toast';d.innerHTML=CHECK.replace('#FF5A1F','#1F9D55')+'Added to Wallet';scr.appendChild(d);
-   d.animate([{transform:'translate(-50%,-120px)',opacity:0},{transform:'translate(-50%,0)',opacity:1}],{delay:t*1000,duration:550,fill:'both',easing:'cubic-bezier(.2,.9,.3,1.2)'});}
+   d.animate([{transform:'translate(-50%,-120px) scale(.85)',opacity:0},{transform:'translate(-50%,6px) scale(1.02)',opacity:1,offset:.65},{transform:'translate(-50%,0) scale(1)',opacity:1}],{delay:t*1000,duration:700,fill:'both',easing:'cubic-bezier(.22,1,.36,1)'});}
  if(kind==='burst'){const [,[x,y],t]=f;const d=document.createElement('div');d.className='burst';
    d.innerHTML='<div class="glow"></div><div><div class="stage"><span class="ring r1"></span><span class="ring r2"></span><span class="wave w1"></span><span class="wave w2"></span><span class="core"><svg viewBox="0 0 24 24" fill="none"><path d="M5.5 12.5L10 17L18.5 7.5" stroke="#FF5A1F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span></div><b>Booking confirmed</b><s>PNR 7KQ2LM · Seat 14A</s><em class="chip">Boarding 09:05 · Gate B12</em></div>';scr.appendChild(d);
    const c='at '+px(x)+' '+px(y);
