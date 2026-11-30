@@ -25,13 +25,19 @@ h3{position:absolute;left:72px;top:70px;font-size:72px;font-weight:700;letter-sp
 .shine{position:absolute;overflow:hidden;z-index:12;pointer-events:none}
 .shine i{position:absolute;top:0;bottom:0;width:120px;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0))}
 </style></head><body>
-<h3 id="ttl"></h3><span class="cnt"><b id="num"></b>/6</span>
+<h3 id="ttl"></h3><span class="cnt"><b id="num"></b>/8</span>
 <div class="phone"><span class="side"></span><div class="scr" id="scr"></div></div>
 <script>
 const SCREENS=[
  {t:'Home',img:'01-home.png',bg:'#EFEFEF',
   rows:[[0,58,'s'],[58,106],[106,170],[172,322],[324,418],[420,490],[494,628],[630,744],[744,844,'up']],
   fx:[['spin',[178,229,215,266],1.9],['tap',[196.5,247.5],1.75],['tap',[195,454],3.3],['type',[64,440,330,468],'Dubai, next weekend',3.55]]},
+ {t:'Hotels',img:'07-hotels.png',bg:'#EFEFEF',
+  rows:[[0,58,'s'],[58,106],[106,168],[172,312],[314,410],[412,480],[484,744],[744,844,'up']],
+  fx:[['spin',[174,223,214,263],1.9],['tap',[194,243],1.75],['tap',[195,444],3.3],['type',[64,430,330,458],'Dubai Marina, 2 guests',3.55],['tap',[140,600],5.0],['press',[20,529,264,744],'#EFEFEF',5.15]]},
+ {t:'Cars',img:'08-cars.png',bg:'#EFEFEF',
+  rows:[[0,58,'s'],[58,106],[106,168],[172,322],[324,420],[422,490],[494,744],[744,844,'up']],
+  fx:[['spin',[175,227,215,267],1.9],['tap',[195,247],1.75],['tap',[195,454],3.3],['type',[64,440,330,468],'DXB Airport, 4 days',3.55],['tap',[140,610],5.0],['press',[20,539,264,744],'#EFEFEF',5.15]]},
  {t:'Flight options',img:'02-flight-options.png',bg:'#EFEFEF',
   rows:[[0,58,'s'],[58,110],[112,178],[180,280],[284,438],[440,592],[594,744],[744,844,'up']],
   fx:[['tap',[195,362],1.9],['press',[20,291,370,434],'#EFEFEF',2.05],['tap',[195,788],3.45],['press',[20,760,370,816],'#EFEFEF',3.6],['shine',[20,760,370,816],4.1]]},
