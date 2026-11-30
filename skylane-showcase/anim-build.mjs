@@ -35,13 +35,13 @@ h3{position:absolute;left:72px;top:70px;font-size:72px;font-weight:700;letter-sp
 <div class="phone"><span class="side"></span><div class="scr" id="scr"></div></div>
 <script>
 const SCREENS=[
- {t:'Home',img:'01-home.png',bg:'#EFEFEF',
-  rows:[[0,58,'s'],[58,106],[106,170],[172,322],[324,418],[420,490],[494,628],[630,744],[744,844,'up']],
+ {t:'Home',img:'01-home.png',bg:'#EFEFEF',flow:true,
+  rows:[[0,58,'s'],[58,106],[106,170,'tabs'],[172,322],[324,418],[420,490],[494,628],[630,744],[744,826,'nav'],[826,844]],
   out:14.6,
   fx:[['spin',[178,229,215,266],1.9],['tap',[196.5,247.5],1.75],['tap',[195,454],3.1],['type',[64,440,330,468],'Dubai, next weekend',3.35],
-      ['tap',[210,137],5.4],['screen','07-hotels.png',5.6],
-      ['tap',[325,137],7.0],['screen','08-cars.png',7.2],
-      ['tap',[82,137],8.6],['home',8.8]]},
+      ['tap',[207,137],5.35],['tab',1,5.5],['page','07-hotels.png',[[170,312],[312,412],[412,484],[484,844]],5.5,1],
+      ['tap',[324,137],7.05],['tab',2,7.2],['page','08-cars.png',[[170,322],[322,422],[422,494],[494,844]],7.2,1],
+      ['tap',[82,137],8.75],['tab',0,8.9],['back',8.9]]},
  {t:'Hotels',img:'07-hotels.png',bg:'#EFEFEF',
   rows:[[0,58,'s'],[58,106],[106,168],[172,312],[314,410],[412,480],[484,744],[744,844,'up']],
   fx:[['spin',[174,223,214,263],1.9],['tap',[194,243],1.75],['tap',[195,444],3.3],['type',[64,430,330,458],'Dubai Marina, 2 guests',3.55],['tap',[140,600],5.0],['press',[20,529,264,744],'#EFEFEF',5.15]]},
@@ -76,12 +76,39 @@ function crop(x0,y0,x1,y1,z=1,h=host(y0,y1)){const d=document.createElement('div
   const im=document.createElement('img');im.src=src;Object.assign(im.style,{left:px(-x0),top:px(-y0),width:px(390),height:px(844)});d.appendChild(im);h.el.appendChild(d);return d;}
 function patch(r,bg,z){const h=host(r[1],r[3]);const d=document.createElement('div');d.className='patch';Object.assign(d.style,{left:px(r[0]),top:px(r[1]-h.y0),width:px(r[2]-r[0]),height:px(r[3]-r[1]),background:bg,zIndex:z});h.el.appendChild(d);return d;}
 const at=(el,kf,t,dur,ease=E)=>el.animate(kf,{delay:t*1000,duration:dur*1000,easing:ease,fill:'both'});
+// HTML tab bar so the active pill can slide between tabs (smart-animate style)
+const SMOOTH='cubic-bezier(.65,0,.35,1)', OUTQ='cubic-bezier(.22,1,.36,1)';
+const PLANE='M15.8667 3.7804C16.7931 3.03188 17.8307 2.98644 18.9644 3.00233C19.5508 3.01055 19.844 3.01467 20.0792 3.10588C20.4524 3.2506 20.7494 3.54764 20.8941 3.92081C20.9853 4.15601 20.9894 4.4492 20.9977 5.03557C21.0136 6.16926 20.9681 7.20686 20.2196 8.13326C19.5893 8.91337 18.5059 9.32101 17.9846 10.1821C17.5866 10.8395 17.772 11.5203 17.943 12.2209L19.2228 17.4662C19.4779 18.5115 19.2838 19.1815 18.5529 19.9124C18.164 20.3013 17.8405 20.2816 17.5251 19.779L13.6627 13.6249L11.8181 15.0911C11.1493 15.6228 10.8149 15.8886 10.6392 16.2627C10.2276 17.1388 10.4889 18.4547 10.5022 19.4046C10.5096 19.9296 10.0559 20.9644 9.41391 20.9993C9.01756 21.0209 8.88283 20.5468 8.75481 20.2558L7.52234 17.4544C7.2276 16.7845 7.21552 16.7724 6.54556 16.4777L3.74415 15.2452C3.45318 15.1172 2.97914 14.9824 3.00071 14.5861C3.03565 13.9441 4.07036 13.4904 4.59536 13.4978C5.54532 13.5111 6.86122 13.7724 7.73734 13.3608C8.11142 13.1851 8.37724 12.8507 8.90888 12.1819L10.3751 10.3373L4.22103 6.47489C3.71845 6.15946 3.69872 5.83597 4.08755 5.44715C4.8185 4.7162 5.48851 4.52214 6.53377 4.77718L11.7791 6.05703C12.4797 6.22798 13.1605 6.41343 13.8179 6.0154C14.679 5.49411 15.0866 4.41074 15.8667 3.7804Z';
+const TABICON=[c=>'<path d="'+PLANE+'" fill="'+c+'" stroke="'+c+'" stroke-width="1.5" stroke-linejoin="round"/>',
+ c=>'<path d="M16 10L18.15 10.64C19.52 11.06 20.21 11.26 20.6 11.79C21 12.33 21 13.04 21 14.48V22M8 9L11 9M8 13L11 13M12 22V19C12 18.06 12 17.59 11.71 17.29C11.41 17 10.94 17 10 17H9C8.06 17 7.59 17 7.29 17.29C7 17.59 7 18.06 7 19V22M2 22L22 22M3 22V6.72C3 4.21 3 2.95 3.79 2.33C4.58 1.71 5.75 2.04 8.08 2.72L13.08 4.17C14.48 4.58 15.19 4.78 15.59 5.34C16 5.9 16 6.65 16 8.17V22" stroke="'+c+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+ c=>'<path d="M2.5 12L4.5 13M21.5 12.5L19.5 13M8 17.5L8.25 16.89C8.61 15.97 8.79 15.52 9.17 15.26C9.56 15 10.05 15 11.03 15H12.97C13.95 15 14.44 15 14.83 15.26C15.21 15.52 15.39 15.97 15.75 16.89L16 17.5M2 17V19.88C2 20.26 2.24 20.61 2.62 20.78C2.87 20.89 3.11 21 3.39 21H5.11C5.39 21 5.63 20.89 5.88 20.78C6.26 20.61 6.5 20.26 6.5 19.88V18M17.5 18V19.88C17.5 20.26 17.74 20.61 18.12 20.78C18.37 20.89 18.61 21 18.89 21H20.61C20.89 21 21.13 20.89 21.38 20.78C21.76 20.61 22 20.26 22 19.88V17M4.5 9L5.59 5.74C6.03 4.42 6.25 3.76 6.77 3.38C7.3 3 7.99 3 9.38 3H14.62C16.01 3 16.7 3 17.23 3.38C17.75 3.76 17.97 4.42 18.41 5.74L19.5 9M4.5 9H19.5C20.46 10.01 22 11.42 22 13V16.47C22 17.04 21.62 17.52 21.12 17.59L18 18H6L2.88 17.59C2.38 17.52 2 17.04 2 16.47V13C2 11.42 3.54 10.01 4.5 9Z" stroke="'+c+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'];
+const TABS=[['Flights',50,70,20,124],['Hotels',176,197,145,123],['Cars',302,323,270,108]];
+let PILL=null;const TABLAB=[];
+function tabRow(y0,y1){const r=document.createElement('div');Object.assign(r.style,{position:'absolute',left:0,top:px(y0),width:px(390),height:px(y1-y0),zIndex:11});scr.appendChild(r);
+  PILL=document.createElement('div');Object.assign(PILL.style,{position:'absolute',top:px(112-y0),height:px(50),left:px(20),width:px(124),borderRadius:px(25),
+    background:'linear-gradient(#FFFFFF,#F8F8F8)',border:'1.5px solid #fff',boxShadow:'0 10px 28px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04)'});r.appendChild(PILL);
+  TABS.forEach(([name,ix,tx],k)=>{const g=document.createElement('div');Object.assign(g.style,{position:'absolute',left:px(ix-10),top:px(137-y0-12),height:px(24),display:'flex',alignItems:'center'});
+    const mkv=(col,w)=>{const v=document.createElement('div');Object.assign(v.style,{position:'absolute',left:0,top:0,display:'flex',alignItems:'center',gap:px(tx-ix-10),whiteSpace:'nowrap',height:px(24)});
+      v.innerHTML='<svg viewBox="0 0 24 24" fill="none" style="width:'+px(20)+';height:'+px(20)+'">'+TABICON[k](col)+'</svg><span style="font:'+w+' '+(16*K)+'px Inter;letter-spacing:-.01em;color:'+col+'">'+name+'</span>';g.appendChild(v);return v;};
+    const off=mkv('#9B9B9B',400),on=mkv('#1A1A1A',600);on.style.opacity=k===0?1:0;off.style.opacity=k===0?0:1;TABLAB.push({on,off});r.appendChild(g);});
+  return r;}
+let curTab=0;
+function goTab(k,t){const [,, ,l,w]=TABS[k];const [,, ,l0,w0]=TABS[curTab];
+  PILL.animate([{left:px(l0),width:px(w0)},{left:px(l),width:px(w)}],{delay:t*1000,duration:600,easing:'cubic-bezier(.5,0,.2,1.15)',fill:'forwards'});
+  const a=TABLAB[curTab],b=TABLAB[k];
+  a.on.animate([{opacity:1},{opacity:0}],{delay:t*1000,duration:300,fill:'forwards'});a.off.animate([{opacity:0},{opacity:1}],{delay:t*1000,duration:300,fill:'forwards'});
+  b.on.animate([{opacity:0},{opacity:1}],{delay:(t+0.15)*1000,duration:350,fill:'forwards'});b.off.animate([{opacity:1},{opacity:0}],{delay:(t+0.15)*1000,duration:350,fill:'forwards'});
+  curTab=k;}
 // 1. sections build in. Rows are made contiguous (each ends where the next begins) so no
 // strip of bare background cuts through a card's shadow once everything has settled.
 S.rows.forEach((r,n,a)=>{r[1]=n<a.length-1?a[n+1][0]:844;});
-S.rows.forEach(([y0,y1,m],n)=>{const d=crop(0,y0,390,y1,m==='up'?3:1,{el:scr,y0:0});ROWS.push({el:d,y0,y1});if(m==='s')return;
+let PG=null;const PAGES=[];
+if(S.flow){PG=document.createElement('div');Object.assign(PG.style,{position:'absolute',inset:0,zIndex:2});scr.appendChild(PG);PAGES.push(PG);}
+S.rows.forEach(([y0,y1,m],n)=>{const inPage=PG&&y0>=170&&m!=='nav';
+  const d=m==='tabs'?tabRow(y0,y1):crop(0,y0,390,y1,m==='up'?3:m==='nav'?12:1,{el:inPage?PG:scr,y0:0});
+  ROWS.push({el:d,y0,y1,inPage});if(m==='s')return;
   const t=0.25+n*0.085;
-  if(m==='up')at(d,[{transform:'translateY(160px)',opacity:0},{transform:'none',opacity:1}],t+0.1,0.75);
+  if(m==='up'||m==='nav')at(d,[{transform:'translateY(160px)',opacity:0},{transform:'none',opacity:1}],t+0.1,0.75);
   else at(d,[{transform:'translateY(34px)',opacity:0},{transform:'none',opacity:1}],t,0.62);});
 // 2. interaction
 const CHECK='<svg viewBox="0 0 24 24" fill="none"><path d="M5 14L8.5 17.5L19 6.5" stroke="#FF5A1F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -101,14 +128,20 @@ for(const f of S.fx){const [kind]=f;
    const cv=document.createElement('canvas').getContext('2d');cv.font='500 '+fs+'px Inter';const w=cv.measureText(txt).width+1;
    at(d,[{opacity:0},{opacity:1}],t,0.12,'linear');
    sp.animate([{width:'0px'},{width:w+'px'}],{delay:(t+0.2)*1000,duration:1300,easing:'steps('+txt.length+',end)',fill:'both'});}
- if(kind==='screen'){const [,img,t]=f;const o=document.createElement('div');o.className='ovl';Object.assign(o.style,{position:'absolute',inset:0,zIndex:10});
-   const mk=(y0)=>{const c=document.createElement('div');Object.assign(c.style,{position:'absolute',left:0,top:px(y0),width:px(390),height:px(844-y0),overflow:'hidden'});
-     const im=document.createElement('img');im.src='screens/'+img;Object.assign(im.style,{position:'absolute',left:0,top:px(-y0),width:px(390),height:px(844)});c.appendChild(im);o.appendChild(c);return c;};
-   const base=mk(0),body=mk(170);scr.appendChild(o);
-   at(base,[{opacity:0},{opacity:1}],t,0.28,'ease-out');
-   at(body,[{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'none'}],t,0.5);}
- if(kind==='home'){const [,t]=f;scr.querySelectorAll('.ovl').forEach(o=>o.animate([{opacity:1},{opacity:0}],{delay:t*1000,duration:300,fill:'forwards',easing:'ease-out'}));
-   ROWS.forEach((r,n)=>{if(n>0)r.el.animate([{transform:'translateY(22px)'},{transform:'none'}],{delay:t*1000,duration:500,fill:'forwards',easing:E,composite:'add'});});}
+ if(kind==='tab'){const [,k,t]=f;goTab(k,t);}
+ if(kind==='page'){const [,img,rows,t,dir]=f;const pg=document.createElement('div');Object.assign(pg.style,{position:'absolute',inset:0,zIndex:3+PAGES.length});scr.appendChild(pg);
+   const prev=PAGES[PAGES.length-1];
+   prev.animate([{transform:'none',opacity:1},{transform:'translateX('+px(-dir*50)+')',opacity:0}],{delay:t*1000,duration:260,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+   pg.animate([{opacity:0},{opacity:1}],{delay:(t+0.2)*1000,duration:300,easing:'ease-out',fill:'both'});
+   rows.forEach(([y0,y1],j)=>{const c=document.createElement('div');Object.assign(c.style,{position:'absolute',left:0,top:px(y0),width:px(390),height:px(y1-y0),overflow:'hidden'});
+     const im=document.createElement('img');im.src='screens/'+img;Object.assign(im.style,{position:'absolute',left:0,top:px(-y0),width:px(390),height:px(844)});c.appendChild(im);pg.appendChild(c);
+     c.animate([{transform:'translateX('+px(dir*60)+')'},{transform:'none'}],{delay:(t+0.2+j*0.05)*1000,duration:620,easing:OUTQ,fill:'both'});});
+   PAGES.push(pg);}
+ if(kind==='back'){const [,t]=f;const cur=PAGES[PAGES.length-1];
+   cur.animate([{transform:'none',opacity:1},{transform:'translateX('+px(50)+')',opacity:0}],{delay:t*1000,duration:260,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+   PAGES.slice(1,-1).forEach(p=>p.animate([{opacity:0},{opacity:0}],{delay:t*1000,duration:10,fill:'forwards'}));
+   PG.animate([{opacity:0},{opacity:1}],{delay:(t+0.2)*1000,duration:300,easing:'ease-out',fill:'forwards'});
+   ROWS.filter(r=>r.inPage).forEach((r,j)=>r.el.animate([{transform:'translateX('+px(-60)+')'},{transform:'translateX(0px)'}],{delay:(t+0.2+j*0.05)*1000,duration:620,easing:OUTQ,fill:'forwards',composite:'add'}));}
  if(kind==='shine'){const [,r,t]=f;const d=patch(r,'transparent',12);d.className='shine';d.style.borderRadius='40px';const b=document.createElement('i');d.appendChild(b);
    at(b,[{transform:'translateX(-140px)'},{transform:'translateX('+px(r[2]-r[0]+20)+')'}],t,0.85,'ease-in-out');}
  if(kind==='scan'){const [,r,t]=f;const d=document.createElement('div');d.className='scan';Object.assign(d.style,{left:px(r[0]),top:px(r[1]),height:px(r[3]-r[1])});scr.appendChild(d);
@@ -127,7 +160,7 @@ for(const f of S.fx){const [kind]=f;
 const OUT=S.out||10.5; // interactions finish, then the finished design holds for ~5-6s
 scr.querySelectorAll('.toast').forEach(e=>e.animate([{opacity:1},{opacity:0}],{delay:(OUT-0.35)*1000,duration:350,fill:'forwards',easing:'ease-in'}));
 S.rows.forEach(([y0,y1,m],n)=>{if(m==='s')return;const d=ROWS[n].el;
-  d.animate([{opacity:1,transform:'none'},{opacity:0,transform:m==='up'?'translateY(160px)':'translateY(-26px)'}],{delay:(OUT+n*0.045)*1000,duration:420,fill:'forwards',easing:'cubic-bezier(.5,0,.75,0)'});});
+  d.animate([{opacity:1,transform:'none'},{opacity:0,transform:(m==='up'||m==='nav')?'translateY(160px)':'translateY(-26px)'}],{delay:(OUT+n*0.045)*1000,duration:420,fill:'forwards',easing:'cubic-bezier(.5,0,.75,0)'});});
 // the payment confirmation fades away so the finished design is what holds on screen
 scr.querySelectorAll('.burst').forEach(e=>e.animate([{opacity:1},{opacity:0}],{delay:5000,duration:500,fill:'forwards',easing:'ease-in-out'}));
 window.__TOTAL=OUT+1;
