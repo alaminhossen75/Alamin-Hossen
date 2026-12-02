@@ -105,7 +105,7 @@ chip.style.minWidth='0';chip.style.width=px(220);chip.style.justifyContent='cent
 const big=mk('stack',P3);Object.assign(big.style,{top:px(492),height:px(46),zIndex:3});const cap=mk('stack',P3);Object.assign(cap.style,{top:px(546),height:px(20),zIndex:3});
 const bigT=states.map((s,i)=>{const sp=document.createElement('span');sp.textContent=s[1];Object.assign(sp.style,{font:'700 '+(34*K)+'px Inter',letterSpacing:'-.04em',color:'#fff',opacity:i?0:1});big.appendChild(sp);return sp;});
 const capT=states.map((s,i)=>{const sp=document.createElement('span');sp.textContent=s[2];Object.assign(sp.style,{font:'400 '+(13*K)+'px Inter',color:'#9AA0AE',opacity:i?0:1});cap.appendChild(sp);return sp;});
-const swap=(arr,i,t)=>{at(arr[i-1],[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-10px)'}],t,0.3,'ease-in','forwards');at(arr[i],[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],t+0.15,0.4,OUT);};
+const swap=(arr,i,t)=>{at(arr[i-1],[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-10px)'}],t,0.2,'ease-in','forwards');at(arr[i],[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],t+0.22,0.4,OUT);};
 // track
 const TR=mk('',P3);Object.assign(TR.style,{position:'absolute',left:px(24),top:px(589),width:px(342),height:px(40),zIndex:3});
 const fracs=[0,0.22,0.5,0.86,1];
