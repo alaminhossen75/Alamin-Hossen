@@ -167,18 +167,18 @@ tap(195,741,19.8);press(P4,'s4.png',[24,712,366,770],19.95,18);
 // ================= S5 Confirmed (20.7 – 28.3)
 const P5=page('#0F1424');P5.style.transform='translateX(100%)';push(P4,P5,20.7);
 const T5=21.1;
-crop(P5,'s5.png',0,0,390,112,1);
-const pass=round(crop(P5,'s5.png',24,118,366,506,3),30,'0 20px 40px rgba(0,0,0,.4)');pass.style.transformOrigin='50% 100%';
-at(pass,[{transform:'perspective(1200px) translateY(220px) rotateX(28deg) scale(.88)',opacity:0},{transform:'perspective(1200px) translateY(0) rotateX(0) scale(1)',opacity:1}],T5,1.1,OUT);
-const ttl=crop(P5,'s5.png',0,506,390,582,3);at(ttl,[{opacity:0,transform:'translateY(16px)',filter:'blur(8px)'},{opacity:1,transform:'none',filter:'blur(0)'}],T5+0.7,0.6,OUT);
-const act=crop(P5,'s5.png',0,748,390,844,3);rise(act,T5+0.9,60);
+crop(P5,'s5.png',0,0,390,110,1);
+const pass=crop(P5,'s5.png',0,104,390,612,3);pass.style.transformOrigin='50% 100%';
+at(pass,[{transform:'perspective(1200px) translateY(240px) rotateX(26deg) scale(.88)',opacity:0},{transform:'perspective(1200px) translateY(0) rotateX(0) scale(1)',opacity:1}],T5,1.1,OUT);
+const ttl=crop(P5,'s5.png',0,612,390,650,3);at(ttl,[{opacity:0,transform:'translateY(12px)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],T5+0.75,0.6,OUT);
+const act=crop(P5,'s5.png',0,736,390,844,3);rise(act,T5+0.9,60);
 // confetti burst from the pass
 const CF=['#FF7A45','#FFB089','#FFFFFF','#7FB6E8','#FFD3BE'];let seed=9;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
 const cfl=mk('',P5);Object.assign(cfl.style,{position:'absolute',left:px(195),top:px(150),width:0,height:0,zIndex:2});
 for(let n=0;n<70;n++){const p=mk('cf',cfl);const w=6+rnd()*7,h=10+rnd()*12;Object.assign(p.style,{width:w+'px',height:h+'px',marginLeft:-w/2+'px',marginTop:-h/2+'px',background:CF[n%CF.length],borderRadius:rnd()<.25?'50%':'2px',opacity:0});
   const a=-Math.PI/2+(rnd()*2-1)*1.25,r=200+rnd()*330,dx=Math.cos(a)*r,dy=Math.sin(a)*r,fall=520+rnd()*420,rot=(rnd()*2-1)*720,del=T5+0.45+rnd()*0.15;
   p.animate([{transform:'translate(0,0) rotate(0) scale(.4)',opacity:0},{transform:`translate(${dx*.7}px,${dy*.7}px) rotate(${rot*.3}deg) scale(1)`,opacity:1,offset:.18},{transform:`translate(${dx}px,${dy}px) rotate(${rot*.5}deg)`,opacity:1,offset:.32},{transform:`translate(${dx*1.15+(rnd()*2-1)*40}px,${dy+fall}px) rotate(${rot}deg)`,opacity:.95}],{delay:del*1000,duration:3200,fill:'both',easing:'cubic-bezier(.12,.8,.4,1)'});}
-tap(107,782,24.1);press(P5,'s5.png',[24,754,190,810],24.25,28);
+tap(195,781,24.1);press(P5,'s5.png',[24,752,366,810],24.25,18);
 const toast=mk('toast',P5);toast.innerHTML='<svg viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M5 14L8.5 17.5L19 6.5" stroke="#2BB673" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Added to Wallet';
 toast.animate([{transform:'translate(-50%,-130px) scale(.85)',opacity:0},{transform:'translate(-50%,6px) scale(1.02)',opacity:1,offset:.65},{transform:'translate(-50%,0) scale(1)',opacity:1}],{delay:24.5*1000,duration:700,fill:'both',easing:OUT});
 
