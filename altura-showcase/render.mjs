@@ -13,7 +13,7 @@ const preview = pi >= 0 ? args[pi + 1].split(',').map(Number) : null;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
 await page.goto('file://' + here + (process.env.PAGE || 'index.html'));
-await page.evaluate(async () => { for (const w of [400,500,600,700]) await document.fonts.load(w + " 20px 'Google Sans Flex'"); await document.fonts.ready; });
+await page.evaluate(async () => { for (const w of [400,500,600,700,800]) await document.fonts.load(w + " 20px 'Manrope'"); await document.fonts.ready; });
 const total = await page.evaluate(() => window.__TOTAL);
 await page.evaluate(() => document.getAnimations().forEach(a => a.pause()));
 // set every animation to time t, then wait two paint frames so the screenshot sees a fully repainted page
