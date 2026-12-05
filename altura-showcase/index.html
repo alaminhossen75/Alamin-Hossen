@@ -51,7 +51,7 @@ function wisps(g,t0,t1,n=4){const L=mk('',g);Object.assign(L.style,{position:'ab
 function page(bg){const p=mk('pg');p.style.background=bg;return p;}
 function tap(x,y,t){const d=mk('tap');d.style.left=px(x);d.style.top=px(y);
   d.animate([{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'scale(1)',offset:.35},{opacity:1,transform:'scale(.75)',offset:.55},{opacity:1,transform:'scale(1)',offset:.7},{opacity:0,transform:'scale(1.3)'}],{delay:t*1000,duration:900,fill:'both',easing:'ease-out'});}
-function press(parent,src,r,t,rad=30){const c=crop(parent,src,...r,8);round(c,rad);at(c,[{transform:'scale(1)'},{transform:'scale(.95)',offset:.4},{transform:'scale(1)'}],t,0.42,'ease-in-out');return c;}
+function press(parent,src,r,t,rad=30){const c=crop(parent,src,...r,8);round(c,rad);c.animate([{opacity:0},{opacity:0}],{duration:t*1000,fill:'none'});at(c,[{transform:'scale(1)'},{transform:'scale(.95)',offset:.4},{transform:'scale(1)'}],t,0.42,'ease-in-out');return c;}
 function push(from,to,t,dark){to.style.zIndex=parseInt(from.style.zIndex||1)+1;
   at(to,[{transform:'translateX(100%)'},{transform:'none'}],t,0.75,'cubic-bezier(.32,.72,0,1)');
   at(from,[{transform:'none',filter:'brightness(1)'},{transform:'translateX(-28%)',filter:'brightness(.7)'}],t,0.75,'cubic-bezier(.32,.72,0,1)','forwards');}
@@ -149,16 +149,20 @@ at(phone,[{transform:'scale(1)'},{transform:'scale(1.12) translateY(-10px)'}],10
 at(phone,[{transform:'scale(1.12) translateY(-10px)'},{transform:'scale(1)'}],14.7,0.8,IO,'forwards');
 tap(243,780,15.6);press(P3,'s3.png',[120,750,366,810],15.75);
 
-// ================= S4 Seat by view (16.05 – 21.0)
-const P4=page('#F6F2EC');P4.style.transform='translateX(100%)';crop(P4,'s4pre.png',0,0,390,844,0);push(P3,P4,16.05);
+// ================= S4 Seat selection (16.05 – 21.0)
+const P4=page('#0F1424');P4.style.transform='translateX(100%)';push(P3,P4,16.05);
 const T4=16.4;
-const cover=mk('',P4);Object.assign(cover.style,{position:'absolute',left:px(30),top:px(182),width:px(330),height:px(338),background:'#fff',zIndex:1});
-const rows=[187,235,283,331,379,427,475];
-rows.forEach((y,i)=>{const c=crop(P4,'s4pre.png',44,y-3,346,y+41,2);at(c,[{transform:'translateY(18px) scale(.92)',opacity:0},{transform:'none',opacity:1}],T4+0.3+i*0.09,0.55,OUT);});
-tap(65,302,18.6);
-const sel=round(crop(P4,'s4.png',46,283,84,321,5),12,'0 6px 14px rgba(0,0,0,.3)');at(sel,[{transform:'scale(.5)',opacity:0},{transform:'scale(1.15)',opacity:1,offset:.6},{transform:'none',opacity:1}],18.75,0.5,'ease-out');
-const pick=round(crop(P4,'s4.png',20,551,370,627,4),22,'0 10px 24px rgba(0,0,0,.06)');at(pick,[{transform:'translateY(60px)',opacity:0},{transform:'none',opacity:1}],19.0,0.7,OUT);
-tap(195,780,20.25);press(P4,'s4.png',[24,750,366,810],20.4);
+crop(P4,'s4pre.png',0,0,390,222,1);
+// route line draws from DAC to DXB, plane pill pops
+const rcov=mk('',P4);Object.assign(rcov.style,{position:'absolute',left:px(98),top:px(134),width:px(196),height:px(34),background:'#0F1424',zIndex:2});
+at(rcov,[{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 0 0 100%)'}],T4+0.3,0.8,IO);
+const pill=round(crop(P4,'s4pre.png',176,138,214,164,3),99);at(pill,[{transform:'scale(0)'},{transform:'scale(1.2)',offset:.6},{transform:'none'}],T4+0.6,0.45,'cubic-bezier(.34,1.56,.64,1)');
+// the whole cabin (nose, seats and button) rises from the bottom as one piece
+const cabin=crop(P4,'s4pre.png',0,222,390,844,2);
+at(cabin,[{transform:'translateY('+px(640)+')'},{transform:'none'}],T4+0.2,1.2,'cubic-bezier(.16,1,.3,1)');
+tap(63,561,18.4);
+const sel=round(crop(P4,'s4.png',44,542,82,580,5),10,'0 6px 14px rgba(255,122,69,.35)');at(sel,[{transform:'scale(.5)',opacity:0},{transform:'scale(1.15)',opacity:1,offset:.6},{transform:'none',opacity:1}],18.55,0.5,'ease-out');
+tap(195,741,19.8);press(P4,'s4.png',[24,712,366,770],19.95,18);
 
 // ================= S5 Confirmed (20.7 – 28.3)
 const P5=page('#0F1424');P5.style.transform='translateX(100%)';push(P4,P5,20.7);
