@@ -84,7 +84,7 @@ const clockEl=mk('');clockEl.style.display='none';
 const clock=clockEl.animate([{opacity:1},{opacity:1}],{duration:TOTAL*1000,fill:'both'});
 const frameFns=[];const onFrame=f=>frameFns.push(f);
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const ease=x=>{x=clamp(x);return x*x*x*(x*(x*6-15)+10);};
 const sstep=(a,b,v)=>{const x=clamp((v-a)/(b-a));return x*x*(3-2*x);};
 // keyframe track: [[t, ...values]] eased between entries
 const track=(kf,t)=>{if(t<=kf[0][0])return kf[0].slice(1);for(let i=1;i<kf.length;i++)if(t<=kf[i][0]){const a=kf[i-1],b=kf[i],u=ease((t-a[0])/(b[0]-a[0]||1));return a.slice(1).map((v,j)=>v+(b[j+1]-v)*u);}return kf[kf.length-1].slice(1);};
@@ -237,7 +237,7 @@ onFrame(t=>{if(t<10.5||t>20.5)return;const[f]=track(FR,t);
   for(let i=1;i<4;i++)SC[i].style.opacity=sstep(kpos[i-1]+(kpos[i]-kpos[i-1])*0.35,kpos[i],f);
   capT.forEach((c,i)=>c.style.opacity=clamp(1-Math.abs(f-kpos[i])/0.06));
   if(f<kpos[0]+0.03)capT[0].style.opacity=clamp(t-11.4);
-  LB.forEach((l,i)=>{const on=i<4&&Math.abs(f-kpos[i])<0.03;l.style.color=on?'#FFFFFF':'#6E7486';l.style.fontWeight=on?700:500;});
+  LB.forEach((l,i)=>{const w=i<4?clamp(1-Math.abs(f-kpos[i])/0.05):0;l.style.color=`rgb(${110+145*w},${116+139*w},${134+121*w})`;l.style.fontWeight=600;});
   const pv=clamp(1-Math.abs(f-kpos[2])/0.035);pins.forEach((p,i)=>{const v=clamp(pv*1.4-i*0.25);p.style.opacity=v;p.style.transform=`translateY(${(1-v)*-12}px)`;});
   dragX=24+f*TW;});
 press(P3,'s3.png',[115,750,366,810],19.2);
@@ -277,7 +277,7 @@ const band=mk('',shine);Object.assign(band.style,{position:'absolute',top:'-20%'
 // stepped feed: short pushes with tiny pauses, like a receipt printer
 const PH=486,steps=9,pkf=[];for(let i=0;i<=steps;i++){const y=-PH+PH*i/steps;pkf.push({transform:`translateY(${px(y)})`,offset:i/steps*0.98});if(i<steps)pkf.push({transform:`translateY(${px(y)})`,offset:(i/steps+0.45/steps)*0.98});}
 pkf.push({transform:'none',offset:1});
-pass.parentElement;passBox.animate(pkf.map((k,i,arr)=>k),{delay:24.75*1000,duration:1900,fill:'both',easing:'linear'});
+pass.parentElement;passBox.animate([{transform:`translateY(${px(-PH)})`},{transform:'none'}],{delay:24.75*1000,duration:1900,fill:'both',easing:'cubic-bezier(.33,0,.2,1)'});
 const ttl=crop(P5,'s5.png',0,612,390,650,3);at(ttl,[{opacity:0,transform:'translateY(12px)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],26.6,0.6,OUT);
 const act=crop(P5,'s5.png',0,730,390,844,3);rise(act,26.4,60);
 // cursor hover tilts the pass in 3D
