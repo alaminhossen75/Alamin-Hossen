@@ -94,7 +94,7 @@ requestAnimationFrame(loop);
 // ================= camera: leans into what matters, then pulls back
 const CAM=[[0,195,300,1.55],[0.35,195,300,1.55],[2.3,195,422,1],
  [4.5,195,422,1],[5.3,195,262,1.38],[7.8,195,262,1.38],[8.5,195,422,1],
- [9.5,195,422,1],[10.05,62,560,1.75],[10.15,62,560,1.75],[10.95,195,422,1],
+ 
  [13.0,195,422,1],[13.6,195,588,1.34],[17.9,195,588,1.34],[18.5,195,422,1],
  [21.3,195,422,1],[21.9,112,560,1.55],[22.75,112,560,1.55],[23.3,195,422,1],
  [26.6,195,422,1],[27.2,195,350,1.24],[29.0,195,350,1.24],[29.5,195,422,1]];
@@ -174,20 +174,22 @@ const alt=crop(P2,'s2.png',170,294,240,320,6);round(alt,10,'0 6px 16px rgba(255,
 at(alt,[{transform:'translateY(10px) scale(.5)',opacity:0},{transform:'translateY(-2px) scale(1.08)',opacity:1,offset:.6},{transform:'none',opacity:1}],FLY0+FLYD-0.35,0.55,'ease-out');
 [0,1,2,3,4].forEach(i=>{const c=crop(P2,'L2_'+i+'.png',0,400,390,844,2);rise(c,T2+0.25+i*0.08,40);});
 // ---- the tapped Sunrise thumbnail grows into the next screen's window
-const veil=mk('',P2);Object.assign(veil.style,{position:'absolute',inset:0,background:'#FFFFFF',zIndex:20,opacity:0});at(veil,[{opacity:0},{opacity:1}],9.62,0.4,'ease-in-out','forwards');
-const th=[26,536,98,598];// thumbnail image rect
-const morph=mk('',scr);Object.assign(morph.style,{position:'absolute',left:0,top:0,width:px(390),height:px(844),zIndex:80,overflow:'hidden',opacity:0});
+const th=[26,536,98,598];// Sunrise thumbnail image rect
+const morph=mk('',scr);Object.assign(morph.style,{position:'absolute',zIndex:80,overflow:'hidden',opacity:0,left:px(th[0]),top:px(th[1]),width:px(th[2]-th[0]),height:px(th[3]-th[1]),borderRadius:px(11)});
 const mimg=document.createElement('img');mimg.src='img/scene0.png';Object.assign(mimg.style,{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'});morph.appendChild(mimg);
-const thumbClip=`inset(${px(th[1])} ${px(390-th[2])} ${px(844-th[3])} ${px(th[0])} round ${px(11)})`;
-morph.animate([{opacity:0,clipPath:thumbClip,filter:'blur(0px)'},{opacity:1,clipPath:thumbClip,filter:'blur(0px)',offset:.12},{opacity:1,clipPath:thumbClip,filter:'blur(0px)',offset:.38},
-  {opacity:1,clipPath:`inset(${px(149)} ${px(84)} ${px(844-467)} ${px(84)} round ${px(111)})`,filter:'blur(6px)',offset:.75},{opacity:1,clipPath:`inset(0 0 0 0 round ${px(54)})`,filter:'blur(16px)'}],
-  {delay:9.45*1000,duration:1300,fill:'both',easing:'cubic-bezier(.5,0,.3,1)'});
-at(morph,[{opacity:1},{opacity:0}],10.75,0.45,'ease-out','forwards');
+const MG=[84,149,306,467];// window glass on the next screen
+const mbox=(r,rad,sh)=>({left:px(r[0]),top:px(r[1]),width:px(r[2]-r[0]),height:px(r[3]-r[1]),borderRadius:px(rad),boxShadow:sh});
+morph.animate([{opacity:0},{opacity:1,offset:0.002},{opacity:1,offset:(10.55-9.45)/1.45},{opacity:0}],{delay:9.45*1000,duration:1450,fill:'both'});
+at(morph,[{transform:'scale(1)'},{transform:'scale(.94)',offset:.45},{transform:'scale(1)'}],9.45,0.3,'cubic-bezier(.45,0,.25,1)','none');
+at(morph,[mbox(th,11,'0 2px 6px rgba(15,20,36,.10)'),mbox(MG,111,'0 30px 60px rgba(0,0,0,.35)')],9.72,0.9,'cubic-bezier(.65,0,.2,1)','forwards');
+
 
 // ================= S3 Window preview (10.75 – 19.6)
 const P3=page('#0F1424');P3.style.zIndex=30;crop(P3,'s3base.png',0,0,390,844,0);
-at(P3,[{opacity:0,filter:'blur(14px)',transform:'scale(1.06)'},{opacity:1,filter:'blur(0px)',transform:'none'}],10.6,0.75,OUT);
+at(P3,[{opacity:0,transform:'scale(1.03)'},{opacity:1,transform:'none'}],9.85,0.6,'cubic-bezier(.4,0,.2,1)');
 const g3=mk('glass',P3);Object.assign(g3.style,{left:px(84),top:px(149),width:px(222),height:px(318),borderRadius:px(111),zIndex:2,boxShadow:'inset 0 6px 18px rgba(0,0,0,.35)'});
+{const gc=mk('',P3);Object.assign(gc.style,{position:'absolute',left:px(84),top:px(149),width:px(222),height:px(318),borderRadius:px(111),background:'#1B2333',zIndex:1});}
+g3.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],{delay:9.6*1000,duration:1000,fill:'both'});
 const SC=[0,1,2,3].map(i=>liveWindow(g3,'scene'+i+'.png',10.6,19.8,1.9,[0.05,0.15,0.1,0.0][i],true));wisps(g3,10.6,19.8,4);
 const scrim=mk('',g3);Object.assign(scrim.style,{position:'absolute',left:'10%',top:'12%',width:'80%',height:'40%',borderRadius:'50%',background:'rgba(6,16,40,.32)',filter:'blur(22px)',zIndex:5});
 const gl3=mk('',g3);Object.assign(gl3.style,{position:'absolute',inset:0,background:'linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,0) 45%)',zIndex:7});
@@ -229,7 +231,7 @@ LB.forEach((l,i)=>at(l,[{opacity:0},{opacity:1}],11.4+i*0.05,0.4));
 // scrub path: drag through clouds and sea, nudge back, then on to sunset
 const FR=[[10.6,0],[11.4,0],[12.1,kpos[0]],[12.4,kpos[0]],[13.5,kpos[1]],[14.0,kpos[1]],[15.4,kpos[2]],[16.3,kpos[2]],[17.8,kpos[3]],[30,kpos[3]]];
 const fmt=m=>{m=Math.round(m);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';};
-onFrame(t=>{if(t<10.5||t>20.5)return;const[f]=track(FR,t);
+onFrame(t=>{if(t<9.6||t>20.5)return;const[f]=track(FR,t);
   knob.style.transform=`translate(${f*TW*K}px,0) translate(-50%,-50%) rotate(90deg) scale(${t<11.4?0.4+0.6*sstep(10.9,11.4,t):1})`;
   prog.style.width=f*TW*K+'px';arcp.style.strokeDashoffset=LA*(1-f);
   const m=f*TOTALM;bigS.textContent=fmt(Math.max(m,20*sstep(11.4,12.1,t)+0));ltS.textContent=fmt(TOTALM-Math.max(m,0));
