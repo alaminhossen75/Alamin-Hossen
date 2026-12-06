@@ -48,11 +48,11 @@ function wisps(g,t0,t1,n=4,z=4){const L=mk('',g);Object.assign(L.style,{position
 function page(bg){const p=mk('pg');p.style.background=bg;return p;}
 function tap(x,y,t,parent=scr){const d=mk('tap',parent);d.style.left=px(x);d.style.top=px(y);
   d.animate([{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'scale(1)',offset:.35},{opacity:1,transform:'scale(.75)',offset:.55},{opacity:1,transform:'scale(1)',offset:.7},{opacity:0,transform:'scale(1.3)'}],{delay:t*1000,duration:900,fill:'both',easing:'ease-out'});}
-function press(parent,src,r,t,rad=30){const c=crop(parent,src,...r,8);round(c,rad);c.animate([{opacity:0},{opacity:0}],{duration:t*1000,fill:'none'});at(c,[{transform:'scale(1)'},{transform:'scale(.95)',offset:.4},{transform:'scale(1)'}],t,0.42,'ease-in-out');return c;}
+function press(parent,src,r,t,rad=30,bg='#FFFFFF'){const cv=mk('',parent);Object.assign(cv.style,{position:'absolute',left:px(r[0]),top:px(r[1]),width:px(r[2]-r[0]),height:px(r[3]-r[1]),borderRadius:px(rad),background:bg,zIndex:7,opacity:0});cv.animate([{opacity:1},{opacity:1}],{delay:t*1000,duration:440,fill:'none'});const c=crop(parent,src,...r,8);round(c,rad);c.animate([{opacity:0},{opacity:0}],{duration:t*1000,fill:'none'});at(c,[{transform:'scale(1)'},{transform:'scale(.955)',offset:.35},{transform:'scale(1)'}],t,0.42,'cubic-bezier(.45,0,.25,1)');return c;}
 function push(from,to,t){to.style.zIndex=parseInt(from.style.zIndex||1)+1;
   at(to,[{transform:'translateX(100%)'},{transform:'none'}],t,0.75,'cubic-bezier(.32,.72,0,1)');
   at(from,[{transform:'none',filter:'brightness(1)'},{transform:'translateX(-28%)',filter:'brightness(.7)'}],t,0.75,'cubic-bezier(.32,.72,0,1)','forwards');}
-const rise=(el,t,dy=40,d=0.7)=>at(el,[{transform:'translateY('+dy+'px)',opacity:0},{transform:'none',opacity:1}],t,d,OUT);
+const rise=(el,t,dy=40,d=0.7)=>at(el,[{transform:'translateY('+dy*0.6+'px)',opacity:0},{transform:'translateY('+dy*0.18+'px)',opacity:1,offset:.38},{transform:'none',opacity:1}],t,d,OUT);
 const pop=(el,t,d=0.45)=>at(el,[{transform:'scale(.3)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.6},{transform:'none',opacity:1}],t,d,'ease-out');
 
 // the Altura plane (nose up, same drawing as the app icon / map / scrubber knob)
@@ -173,7 +173,7 @@ pl.animate(pk,{delay:FLY0*1000,duration:FLYD*1000,fill:'both',easing:FE});sh.ani
 const alt=crop(P2,'s2.png',170,294,240,320,6);round(alt,10,'0 6px 16px rgba(255,122,69,.35)');
 at(alt,[{transform:'translateY(10px) scale(.5)',opacity:0},{transform:'translateY(-2px) scale(1.08)',opacity:1,offset:.6},{transform:'none',opacity:1}],FLY0+FLYD-0.35,0.55,'ease-out');
 [0,1,2,3,4].forEach(i=>{const c=crop(P2,'L2_'+i+'.png',0,400,390,844,2);rise(c,T2+0.25+i*0.08,40);});
-press(P2,'s2.png',[24,470,193,512],9.0,21);
+press(P2,'s2.png',[24,470,193,512],9.0,21,'rgb(244,244,245)');
 // ---- the tapped Sunrise thumbnail grows into the next screen's window
 const veil=mk('',P2);Object.assign(veil.style,{position:'absolute',inset:0,background:'#FFFFFF',zIndex:20,opacity:0});at(veil,[{opacity:0},{opacity:1}],9.62,0.4,'ease-in-out','forwards');
 const th=[26,536,98,598];// thumbnail image rect
@@ -240,7 +240,7 @@ onFrame(t=>{if(t<10.5||t>20.5)return;const[f]=track(FR,t);
   LB.forEach((l,i)=>{const w=i<4?clamp(1-Math.abs(f-kpos[i])/0.05):0;l.style.color=`rgb(${110+145*w},${116+139*w},${134+121*w})`;l.style.fontWeight=600;});
   const pv=clamp(1-Math.abs(f-kpos[2])/0.035);pins.forEach((p,i)=>{const v=clamp(pv*1.4-i*0.25);p.style.opacity=v;p.style.transform=`translateY(${(1-v)*-12}px)`;});
   dragX=24+f*TW;});
-press(P3,'s3.png',[115,750,366,810],19.2);
+press(P3,'s3.png',[115,750,366,810],19.2,30,'rgb(33,28,38)');
 
 // ================= S4 Seat selection (19.6 – 24.0)
 const P4=page('#0F1424');P4.style.transform='translateX(100%)';P4.style.zIndex=31;
@@ -257,7 +257,7 @@ at(cabin,[{transform:'translateY('+px(640)+')'},{transform:'none'}],T4+0.2,1.2,O
 [476,524,572,620,668].forEach((y,i)=>{const h=mk('',P4);Object.assign(h.style,{position:'absolute',left:px(46),top:px(y),width:px(40),height:px(40),borderRadius:px(12),border:px(2)+' solid #FF7A45',background:'rgba(255,122,69,.14)',zIndex:4,opacity:0});
   h.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'scale(1.06)',offset:.3},{opacity:1,transform:'none',offset:.6},{opacity:0,transform:'none'}],{delay:(T4+1.25+i*0.13)*1000,duration:1100,fill:'both',easing:'ease-out'});});
 const sel=crop(P4,'s4.png',38,564,94,624,5);featherAll(sel,3);at(sel,[{transform:'scale(.5)',opacity:0},{transform:'scale(1.15)',opacity:1,offset:.6},{transform:'none',opacity:1}],22.3,0.5,'ease-out');
-press(P4,'s4.png',[36,770,354,824],23.5,27);
+press(P4,'s4.png',[36,770,354,824],23.5,27,'rgb(255,247,244)');
 
 // ================= S5 Window pass (24.0 – 33)
 const P5=page('#0F1424');P5.style.zIndex=32;P5.style.transform='translateX(100%)';
@@ -288,7 +288,7 @@ const cfl=mk('',P5);Object.assign(cfl.style,{position:'absolute',left:px(195),to
 for(let n=0;n<70;n++){const p=mk('cf',cfl);const w=6+rnd()*7,h=10+rnd()*12;Object.assign(p.style,{width:w+'px',height:h+'px',marginLeft:-w/2+'px',marginTop:-h/2+'px',background:CF[n%CF.length],borderRadius:rnd()<.25?'50%':'2px',opacity:0});
   const a=-Math.PI/2+(rnd()*2-1)*1.25,r=200+rnd()*330,dx=Math.cos(a)*r,dy=Math.sin(a)*r,fall=520+rnd()*420,rot=(rnd()*2-1)*720,del=26.65+rnd()*0.15;
   p.animate([{transform:'translate(0,0) rotate(0) scale(.4)',opacity:0},{transform:`translate(${dx*.7}px,${dy*.7}px) rotate(${rot*.3}deg) scale(1)`,opacity:1,offset:.18},{transform:`translate(${dx}px,${dy}px) rotate(${rot*.5}deg)`,opacity:1,offset:.32},{transform:`translate(${dx*1.15+(rnd()*2-1)*40}px,${dy+fall}px) rotate(${rot}deg)`,opacity:.95}],{delay:del*1000,duration:3200,fill:'both',easing:'cubic-bezier(.12,.8,.4,1)'});}
-press(P5,'s5.png',[24,752,366,810],29.55,20);
+press(P5,'s5.png',[24,752,366,810],29.55,20,'rgb(16,21,37)');
 const toast=mk('toast',P5);toast.innerHTML='<svg viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M5 14L8.5 17.5L19 6.5" stroke="#2BB673" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Added to Wallet';toast.style.zIndex=60;
 toast.animate([{transform:'translate(-50%,-130px) scale(.85)',opacity:0},{transform:'translate(-50%,6px) scale(1.02)',opacity:1,offset:.65},{transform:'translate(-50%,0) scale(1)',opacity:1}],{delay:29.9*1000,duration:700,fill:'both',easing:OUT});
 
