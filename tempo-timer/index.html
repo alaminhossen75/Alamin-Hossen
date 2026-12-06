@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Tempo — Timer + Alarm</title>
+<style>
+@font-face{font-family:Geist;src:url(fonts/Geist-Regular.woff2);font-weight:400}
+@font-face{font-family:Geist;src:url(fonts/Geist-Medium.woff2);font-weight:500}
+@font-face{font-family:Geist;src:url(fonts/Geist-SemiBold.woff2);font-weight:600}
+@font-face{font-family:GMono;src:url(fonts/GeistMono-Regular.woff2);font-weight:400}
+@font-face{font-family:GMono;src:url(fonts/GeistMono-Medium.woff2);font-weight:500}
+@font-face{font-family:IDisp;src:url(fonts/InterDisplay-Medium.otf);font-weight:500}
+@font-face{font-family:IDisp;src:url(fonts/InterDisplay-SemiBold.otf);font-weight:600}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{font-family:Geist,system-ui;color:#111;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(900px 700px at 50% 42%,#F7F6FA 0%,#ECEBF1 55%,#E2E1E9 100%)}
+.abs{position:absolute}
+#stage{position:absolute;inset:0;overflow:hidden}
+.blobA{left:-200px;top:820px;width:700px;height:700px;border-radius:50%;background:radial-gradient(closest-side,rgba(206,200,232,.55),rgba(206,200,232,0))}
+.blobB{left:620px;top:-180px;width:640px;height:640px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.8),rgba(255,255,255,0))}
+.corner{font:600 26px/1 Geist;letter-spacing:-.02em;color:#9A9A9A}
+.corner b{color:#111;font-weight:600}
+#cam{position:absolute;left:0;top:0;width:402px;height:874px;transform-origin:0 0}
+#screen{position:absolute;inset:0;border-radius:60px;background:#F2F2F4;overflow:hidden;
+  box-shadow:0 0 0 5px #FBFBFC,0 0 0 6px rgba(20,20,40,.06),0 50px 90px -20px rgba(40,36,80,.28),0 18px 36px -12px rgba(40,36,80,.16)}
+.mono{font-family:GMono}
+.num{font-family:IDisp;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.slot{position:relative;display:inline-block}
+.slot>span{position:absolute;left:0;top:0;white-space:pre}
+.slot>span.sz{position:relative;visibility:hidden}
+.btn{border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);display:grid;place-items:center}
+.card{position:absolute;top:0;width:150px;height:150px;border-radius:26px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.03)}
+.pill{position:absolute;left:14px;top:14px;width:44px;height:26px;border-radius:13px;font:500 10px/26px GMono;letter-spacing:.08em;text-align:center}
+.tick{position:absolute;border-radius:50%}
+svg{display:block}
+#touch{width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(110,110,120,.34);
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.7) inset,0 4px 10px rgba(0,0,0,.10);backdrop-filter:blur(2px)}
+#ripple{width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:2px solid rgba(110,110,120,.5)}
+</style></head>
+<body>
+<div id="stage">
+  <div class="abs blobA"></div><div class="abs blobB"></div>
+  <div class="abs corner" id="c1" style="left:56px;top:48px"><b>Tempo</b> Clock</div>
+  <div class="abs corner" id="c2" style="right:56px;top:48px">Timer + Alarm</div>
+  <div class="abs corner" id="c3" style="left:56px;bottom:48px"><b>01</b> Focus timer</div>
+  <div class="abs corner" id="c4" style="right:56px;bottom:48px"><b>Tempo</b> Motion</div>
+
+  <div id="cam"><div id="screen">
+    <!-- status bar -->
+    <div id="sb" class="abs" style="left:0;top:0;width:402px;height:54px">
+      <div class="abs" style="left:40px;top:17px;font:600 17px/20px Geist">9:41</div>
+      <div class="abs" style="left:139px;top:11px;width:124px;height:36px;border-radius:18px;background:#000"></div>
+      <svg class="abs" style="left:300px;top:18px" width="18" height="18" viewBox="0 0 24 24"><g fill="#111"><rect x="2" y="15" width="3" height="5" rx="1"/><rect x="7" y="11" width="3" height="9" rx="1"/><rect x="12" y="7" width="3" height="13" rx="1"/><rect x="17" y="3" width="3" height="17" rx="1"/></g></svg>
+      <svg class="abs" style="left:322px;top:18px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.2" fill="#111" stroke="none"/></svg>
+      <svg class="abs" style="left:346px;top:20px" width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#111" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#111"/><path d="M25 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2z" fill="#111" fill-opacity=".4"/></svg>
+    </div>
+    <!-- header -->
+    <div id="hd" class="abs" style="left:0;top:60px;width:402px;height:80px">
+      <div class="abs" style="left:24px;top:6px;font:600 32px/38px Geist;letter-spacing:-.03em">Timer</div>
+      <div class="abs" style="left:24px;top:40px;font:600 32px/38px Geist;letter-spacing:-.03em;color:#B6B6B6">Deep work</div>
+      <div class="abs btn" style="left:334px;top:12px;width:44px;height:44px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+    </div>
+    <!-- dial -->
+    <div id="dial" class="abs" style="left:46px;top:148px;width:310px;height:310px">
+      <div id="face" class="abs" style="inset:0;border-radius:50%;background:#FAFAFB;box-shadow:0 18px 40px rgba(0,0,0,.08),0 2px 0 #fff inset"></div>
+      <div id="ticks" class="abs" style="inset:0"></div>
+      <div id="marker" class="abs" style="width:14px;height:14px;border-radius:50%;background:#FF5A1F;box-shadow:0 0 10px rgba(255,90,31,.5)"></div>
+      <div class="abs" style="left:48px;top:48px;width:214px;height:214px;border-radius:50%;background:#F2F2F4;box-shadow:inset 0 2px 6px rgba(0,0,0,.04)"></div>
+      <div class="abs mono" style="left:0;top:96px;width:310px;text-align:center;font-size:11px;letter-spacing:.14em;color:#8C8C8C;height:14px">
+        <span id="lblRun" class="abs" style="left:0;width:310px">REMAINING</span><span id="lblPause" class="abs" style="left:0;width:310px;color:#FF5A1F">PAUSED</span></div>
+      <div id="cd" class="abs num" style="left:0;top:112px;width:310px;text-align:center;font-size:82px;line-height:96px"></div>
+      <div class="abs mono" style="left:0;top:214px;width:310px;display:flex;justify-content:center;align-items:center;gap:6px;font-size:12px;color:#8C8C8C">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span>Ends <span id="ends"></span></span></div>
+    </div>
+    <!-- controls -->
+    <div id="b1" class="abs btn" style="left:70px;top:490px;width:56px;height:56px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+    <div id="b2" class="abs" style="left:163px;top:480px;width:76px;height:76px">
+      <div id="glow" class="abs" style="inset:0;border-radius:50%;box-shadow:0 14px 28px -4px rgba(255,90,31,.30),0 4px 8px rgba(255,90,31,.18)"></div>
+      <div class="abs" style="inset:0;border-radius:50%;background:#FF5A1F;box-shadow:0 1px 2px rgba(184,58,14,.12)"></div>
+      <svg id="icPause" class="abs" style="left:24px;top:24px" width="28" height="28" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      <svg id="icPlay" class="abs" style="left:24px;top:24px" width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>
+    </div>
+    <div id="b3" class="abs btn" style="left:276px;top:490px;width:56px;height:56px;font:500 14px GMono">+1m</div>
+    <!-- alarms -->
+    <div id="ah" class="abs" style="left:0;top:572px;width:402px;height:36px">
+      <div class="abs" style="left:24px;top:6px;font:600 20px/24px Geist;letter-spacing:-.02em">Alarms</div>
+      <div class="abs mono" style="left:100px;top:11px;font-size:12px;letter-spacing:.06em;color:#8C8C8C"><span id="onCount"></span> ON</div>
+      <div class="abs btn" style="left:346px;top:2px;width:32px;height:32px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+    </div>
+    <div id="row" class="abs" style="left:24px;top:616px;width:470px;height:150px"></div>
+    <!-- tab bar -->
+    <div id="tb" class="abs" style="left:57px;top:786px;width:288px;height:64px;border-radius:32px;background:#111;box-shadow:0 10px 24px rgba(0,0,0,.18);display:flex;align-items:center;gap:4px;padding:6px">
+      <div style="width:52px;height:52px;display:grid;place-items:center;opacity:.55"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+      <div style="width:52px;height:52px;display:grid;place-items:center;opacity:.55"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/></svg></div>
+      <div style="height:52px;border-radius:26px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 20px 0 18px;font:600 15px Geist"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 10 0V2M7 22v-4a5 5 0 0 1 10 0v4"/></svg>Timer</div>
+      <div style="width:52px;height:52px;display:grid;place-items:center;opacity:.55"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="14" r="8"/><path d="M12 10v4M10 2h4M18.5 6.5 20 5"/></svg></div>
+    </div>
+    <div class="abs" style="left:131px;top:859px;width:140px;height:5px;border-radius:3px;background:#111"></div>
+    <!-- touch indicator (inside the screen so it zooms with the camera) -->
+    <div id="ripple" class="abs"></div>
+    <div id="touch" class="abs"></div>
+  </div></div>
+</div>
+<script>
+// ------------------------------------------------------------------ helpers
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const eio = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;          // ease in-out cubic
+const eo = t => 1 - Math.pow(1 - t, 3);                                       // ease out cubic
+const eoe = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);                      // ease out expo
+const back = t => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const seg = (t, a, d, e = eio) => e(clamp((t - a) / d));
+const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
+const mixc = (a, b, t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v,i) => Math.round(v + (B[i]-v)*t)).join(',')})`; };
+const css = (el, o) => Object.assign(el.style, o);
+const TOTAL = 14.5; window.__TOTAL = TOTAL; window.__HOLD = TOTAL - .01;
+
+// ------------------------------------------------------------------ timer model
+// remaining seconds; ticks every second of running time; +1m and pause/resume are taps
+const START = 892, RUN0 = 1.4, PLUS = 5.62, PAUSE = 6.92, RESUME = 8.12, TOTALSEC = 1500;
+const runTime = t => Math.max(0, Math.min(t, PAUSE) - RUN0) + Math.max(0, t - RESUME);
+const remShown = t => START + (t >= PLUS ? 60 : 0) - Math.floor(runTime(t) + 1e-9);
+const remCont = t => START + 60 * seg(t, PLUS, .6, eo) - runTime(t);
+const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+// change events for the rolling slots
+function events(fn) { const ev = []; let prev = null; for (let t = 0; t <= TOTAL + .001; t += 0.002) { const v = fn(t); if (v !== prev) { ev.push({ t, v }); prev = v; } } return ev; }
+const EV = {
+  cd: events(t => mmss(remShown(t))),
+  ends: events(t => t >= PLUS ? '10:25' : '10:24'),
+  on: events(t => t >= 10.9 ? '3' : '2'),
+};
+// a rolling text: one slot per character; a changed character fades/blurs/slides between old and new
+function makeRoll(el, len, cls = []) {
+  el.innerHTML = '';
+  const slots = [];
+  for (let i = 0; i < len; i++) {
+    const s = document.createElement('span'); s.className = 'slot' + (cls[i] ? ' ' + cls[i] : '');
+    s.innerHTML = '<span class="sz">0</span><span class="o"></span><span class="n"></span>';
+    el.appendChild(s); slots.push(s);
+  }
+  return slots;
+}
+function roll(slots, ev, t, dur = .36, dist = .28) {
+  let k = 0; while (k + 1 < ev.length && ev[k + 1].t <= t) k++;
+  const cur = ev[k].v;
+  slots.forEach((s, i) => {
+    let j = k; while (j > 0 && ev[j].v[i] === ev[j - 1].v[i]) j--;
+    const o = s.children[1], n = s.children[2];
+    s.children[0].textContent = cur[i] === ':' ? ':' : '0';
+    n.textContent = cur[i];
+    if (j === 0) { css(n, { opacity: 1, transform: 'none', filter: 'none' }); o.textContent = ''; return; }
+    const p = eo(clamp((t - ev[j].t) / dur));
+    o.textContent = ev[j - 1].v[i];
+    const h = s.offsetHeight || 40;
+    css(o, { opacity: 1 - p, transform: `translateY(${-p * dist * h}px)`, filter: `blur(${p * 6}px)` });
+    css(n, { opacity: p, transform: `translateY(${(1 - p) * dist * h}px)`, filter: `blur(${(1 - p) * 6}px)` });
+  });
+}
+const cdSlots = makeRoll($('cd'), 5, ['m', 'm', 's', 's', 's']);
+const endsSlots = makeRoll($('ends'), 5);
+const onSlots = makeRoll($('onCount'), 1);
+
+// ------------------------------------------------------------------ dial ticks
+const ticks = [];
+for (let i = 0; i < 60; i++) {
+  const d = i % 5 === 0 ? 6 : 3.5, a = -Math.PI / 2 + i / 60 * Math.PI * 2;
+  const e = document.createElement('div'); e.className = 'tick';
+  css(e, { width: d + 'px', height: d + 'px', left: (155 + Math.cos(a) * 138 - d / 2) + 'px', top: (155 + Math.sin(a) * 138 - d / 2) + 'px' });
+  $('ticks').appendChild(e); ticks.push(e);
+}
+
+// ------------------------------------------------------------------ alarm cards
+const CARDS = [['Wake up', '06', '30', 'M T W T F'], ['Gym', '07', '45', 'M W F'], ['Wind down', '22', '30', 'Every day']];
+const cards = CARDS.map(([l, h, m, d], i) => {
+  const c = document.createElement('div'); c.className = 'card'; c.style.left = i * 160 + 'px';
+  c.innerHTML = `<div class="pill"><span class="abs" style="inset:0">ON</span><span class="abs" style="inset:0">OFF</span></div>
+    <div class="abs" style="left:14px;top:68px;font:500 13px Geist;color:#8C8C8C">${l}</div>
+    <div class="abs num tm" style="left:13px;top:84px;font-size:38px;line-height:44px">${h}<span class="mm">:${m}</span></div>
+    <div class="abs mono" style="left:14px;top:128px;font-size:10px;letter-spacing:.04em">${d}</div>`;
+  $('row').appendChild(c); return c;
+});
+
+// ------------------------------------------------------------------ camera
+// k = zoom, (x, y) = point of the 402x874 screen placed at the frame centre
+const CAM = [
+  [0,    1.30, 201, 437],
+  [1.7,  1.30, 201, 437],
+  [3.0,  2.20, 201, 300],
+  [4.5,  2.20, 201, 300],
+  [5.3,  1.80, 201, 405],
+  [8.55, 1.80, 201, 405],
+  [9.45, 2.15, 201, 680],
+  [11.6, 2.15, 201, 680],
+  [12.9, 1.30, 201, 437],
+  [TOTAL, 1.30, 201, 437],
+];
+function camAt(t) {
+  let i = 0; while (i + 1 < CAM.length - 1 && CAM[i + 1][0] <= t) i++;
+  const [t0, k0, x0, y0] = CAM[i], [t1, k1, x1, y1] = CAM[i + 1];
+  const p = eio(clamp((t - t0) / (t1 - t0)));
+  // zoom in log space so the scale change feels even
+  return [Math.exp(lerp(Math.log(k0), Math.log(k1), p)), lerp(x0, x1, p), lerp(y0, y1, p)];
+}
+
+// ------------------------------------------------------------------ touch path (screen coords)
+const TAPS = [5.6, 6.9, 8.1, 10.9];
+const TOUCH = [ // [t, x, y]
+  [5.15, 334, 600], [5.55, 304, 518], [6.4, 304, 518], [6.85, 201, 518], [8.4, 201, 518],
+  [9.35, 330, 700], [9.6, 330, 690], [10.4, 170, 690], [10.55, 170, 690], [10.85, 220, 643], [11.6, 220, 643],
+];
+const TOUCH_VIS = [[5.15, 5.35, 8.25, 8.5], [9.3, 9.5, 11.35, 11.6]];
+const DRAG = [9.6, 10.4];
+function touchAt(t) {
+  let i = 0; while (i + 1 < TOUCH.length - 1 && TOUCH[i + 1][0] <= t) i++;
+  const [t0, x0, y0] = TOUCH[i], [t1, x1, y1] = TOUCH[i + 1];
+  const p = eio(clamp((t - t0) / (t1 - t0)));
+  return [lerp(x0, x1, p), lerp(y0, y1, p)];
+}
+const press = t => { let v = 0; for (const tp of TAPS) { const d = t - tp; if (d > -.08 && d < .3) v = Math.max(v, d < 0 ? (d + .08) / .08 : 1 - eo(d / .3)); } return v; };
+const pressDrag = t => seg(t, DRAG[0] - .08, .1, eo) * (1 - seg(t, DRAG[1] + .02, .14, eo));
+
+// ------------------------------------------------------------------ build-in (stagger) helper
+function enter(el, t, at, { dy = 16, dx = 0, sc = 1, dur = .7, blur = 6 } = {}) {
+  const p = seg(t, at, dur, eoe), s = lerp(sc, 1, sc === 1 ? 1 : back(clamp((t - at) / dur)));
+  css(el, { opacity: clamp((t - at) / (dur * .6)), transform: `translate(${(1 - p) * dx}px,${(1 - p) * dy}px) scale(${s})`, filter: p < 1 ? `blur(${(1 - p) * blur}px)` : 'none' });
+}
+
+// ------------------------------------------------------------------ render
+window.render = function (t) {
+  // camera + screen intro
+  const [k, cx, cy] = camAt(t), intro = seg(t, 0, 1.1, eoe);
+  const ks = k * lerp(.9, 1, intro);
+  css($('cam'), { transform: `translate(${540 - cx * ks}px,${675 - cy * ks + (1 - intro) * 60}px) scale(${ks})`, opacity: clamp(t / .5) });
+  // corner labels only while the whole phone is in view
+  const cl = clamp((1.55 - k) / .25) * seg(t, .5, .8, eo);
+  ['c1','c2','c3','c4'].forEach(id => $(id).style.opacity = cl);
+
+  enter($('sb'), t, .2); enter($('hd'), t, .3);
+  enter($('face'), t, .35, { sc: .9, dy: 0 });
+  enter($('cd'), t, .75, { dy: 20 }); enter($('b1'), t, .85, { sc: .6, dy: 0 }); enter($('b2'), t, .92, { sc: .5, dy: 0 }); enter($('b3'), t, .99, { sc: .6, dy: 0 });
+  enter($('ah'), t, 1.0); enter($('tb'), t, 1.15, { dy: 40 });
+
+  // countdown, two-tone; paused state greys the minutes
+  roll(cdSlots, EV.cd, t);
+  const pz = seg(t, PAUSE, .35, eo) * (1 - seg(t, RESUME, .35, eo));
+  cdSlots.forEach((s, i) => s.style.color = i < 2 ? mixc('#111111', '#A6A6A6', pz) : '#A6A6A6');
+  roll(endsSlots, EV.ends, t); roll(onSlots, EV.on, t);
+  css($('lblRun'), { opacity: 1 - pz, filter: `blur(${pz * 4}px)` }); css($('lblPause'), { opacity: pz, filter: `blur(${(1 - pz) * 4}px)` });
+
+  // ticks: draw on clockwise, elapsed ones fade to grey; marker follows the remaining time
+  const frac = 1 - remCont(t) / TOTALSEC;
+  ticks.forEach((e, i) => {
+    const on = seg(t, .45 + i * .011, .3, eo), el = clamp(frac * 60 - i);
+    css(e, { opacity: on, transform: `scale(${lerp(.2, 1, on)})`, background: mixc('#111111', '#CDCDD2', el) });
+  });
+  const am = -Math.PI / 2 + frac * Math.PI * 2, mo = seg(t, 1.15, .5, eoe);
+  css($('marker'), { left: (155 + Math.cos(am) * 138 - 7) + 'px', top: (155 + Math.sin(am) * 138 - 7) + 'px', opacity: mo, transform: `scale(${lerp(.3, 1, mo) * (1 + .35 * Math.exp(-Math.pow((t - PLUS - .3) / .25, 2)))})` });
+
+  // buttons react to taps
+  const pr = press(t);
+  $('b3').style.transform += ` scale(${1 - .1 * (Math.abs(t - TAPS[0]) < .4 ? pr : 0)})`;
+  const pb = Math.abs(t - TAPS[1]) < .4 || Math.abs(t - TAPS[2]) < .4 ? pr : 0;
+  $('b2').style.transform += ` scale(${1 - .09 * pb})`;
+  css($('icPause'), { opacity: 1 - pz, transform: `scale(${lerp(1, .5, pz)}) rotate(${pz * 90}deg)` });
+  css($('icPlay'), { opacity: pz, transform: `scale(${lerp(.5, 1, pz)}) rotate(${(1 - pz) * -90}deg)` });
+  css($('glow'), { opacity: 1 - .65 * pz, transform: `scale(${1 - .12 * pz})` });
+
+  // alarm cards: slide in, then get swiped; the third one switches on
+  const sx = -160 * seg(t, DRAG[0], DRAG[1] - DRAG[0], eio);
+  $('row').style.transform = `translateX(${sx}px)`;
+  cards.forEach((c, i) => enter(c, t, 1.05 + i * .08, { dx: 50, dy: 0 }));
+  cards.forEach((c, i) => {
+    const on = i < 2 ? 1 : seg(t, 10.9, .35, eo), pill = c.querySelector('.pill');
+    css(pill, { background: mixc('#EDEDEF', '#111111', on) });
+    css(pill.children[0], { opacity: on, color: '#fff', filter: `blur(${(1 - on) * 3}px)` });
+    css(pill.children[1], { opacity: 1 - on, color: '#8C8C8C', filter: `blur(${on * 3}px)` });
+    pill.style.transform = `scale(${1 - .1 * (i === 2 && Math.abs(t - TAPS[3]) < .4 ? pr : 0)})`;
+    const tm = c.querySelector('.tm'); tm.style.color = mixc('#CBCBCF', '#111111', on); tm.querySelector('.mm').style.color = mixc('#CBCBCF', '#A6A6A6', on);
+  });
+
+  // touch indicator
+  let vis = 0; for (const [a, b, c, d] of TOUCH_VIS) vis = Math.max(vis, seg(t, a, b - a, eo) * (1 - seg(t, c, d - c, eo)));
+  const [tx, ty] = touchAt(t), tp = Math.max(pr, pressDrag(t));
+  css($('touch'), { left: tx + 'px', top: ty + 'px', opacity: vis, transform: `scale(${lerp(.6, 1, vis) * (1 - .16 * tp)})` });
+  let rp = -1; for (const tap of TAPS) if (t >= tap && t < tap + .55) rp = (t - tap) / .55;
+  css($('ripple'), { left: tx + 'px', top: ty + 'px', opacity: rp < 0 ? 0 : (1 - rp) * .8 * vis, transform: `scale(${1 + eo(Math.max(0, rp)) * 1.1})` });
+};
+// live preview in a browser: play in real time, loop
+if (!navigator.webdriver) { const t0 = performance.now(); (function f() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(f); })(); }
+</script>
+</body></html>
