@@ -247,9 +247,22 @@ at(P4,[{transform:'translateX(100%)'},{transform:'none'}],19.6,0.75,'cubic-bezie
 at(P3,[{transform:'none',filter:'brightness(1)'},{transform:'translateX(-28%)',filter:'brightness(.7)'}],19.6,0.75,'cubic-bezier(.32,.72,0,1)','forwards');
 const T4=19.95;
 crop(P4,'s4pre.png',0,0,390,200,1);
-const rcov=mk('',P4);Object.assign(rcov.style,{position:'absolute',left:px(122),top:px(110),width:px(150),height:px(52),background:'#0F1424',zIndex:2});
-at(rcov,[{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 0 0 100%)'}],T4+0.35,0.9,IO);
-[crop(P4,'s4pre.png',40,112,118,172,3),crop(P4,'s4pre.png',278,112,350,172,3)].forEach((c,i)=>rise(c,T4+0.2+i*0.12,16,0.6));
+// header route: plane takes off from DAC and glides to its spot, filling the bar behind it
+const hb=mk('',P4);Object.assign(hb.style,{position:'absolute',left:px(114),top:px(110),width:px(166),height:px(52),background:'#0F1424',zIndex:2});
+const htr=mk('',P4);Object.assign(htr.style,{position:'absolute',left:px(126),top:px(131),width:px(142),height:px(10),borderRadius:px(5),zIndex:3,
+  background:'repeating-linear-gradient(120deg,rgba(255,255,255,.22) 0 '+px(2.6)+',rgba(255,255,255,0) '+px(2.6)+' '+px(6.4)+'),rgba(255,255,255,.05)'});
+at(htr,[{opacity:0,clipPath:'inset(0 100% 0 0 round '+px(5)+')'},{opacity:1,clipPath:'inset(0 0 0 0 round '+px(5)+')'}],T4+0.25,0.7,OUT);
+const hfill=mk('',P4);Object.assign(hfill.style,{position:'absolute',left:px(126),top:px(133),width:px(32),height:px(7),borderRadius:px(3.5),zIndex:4,background:'linear-gradient(90deg,#B4B7BE,#8F939C)'});
+const hpl=mk('',P4);Object.assign(hpl.style,{position:'absolute',left:px(139),top:px(114),width:px(70),height:px(44),zIndex:5});
+hpl.innerHTML=`<svg viewBox="0 0 70 44" width="100%" height="100%" style="overflow:visible"><defs><filter id="hps" x="-50%" y="-60%" width="200%" height="240%"><feDropShadow dx="-2.9" dy="5.8" stdDeviation="5" flood-color="#000" flood-opacity=".8"/></filter></defs><g filter="url(#hps)" fill="#fff">
+<path d="M42.35 24.54L32.83 41.05C32.41 41.68 31.88 42 31.24 42H29.97C29.55 42 29.39 41.68 29.5 41.05L34.1 24.54Z"/><path d="M42.35 19.46L32.83 2.95C32.41 2.32 31.88 2 31.24 2H29.97C29.55 2 29.39 2.32 29.5 2.95L34.1 19.46Z"/>
+<path d="M22.03 23.59L16.96 30.89C16.64 31.31 16.27 31.52 15.84 31.52H15.37C15.05 31.52 14.91 31.31 14.96 30.89L16.32 23.27Z"/><path d="M22.03 20.41L16.96 13.11C16.64 12.69 16.27 12.48 15.84 12.48H15.37C15.05 12.48 14.91 12.69 14.96 13.11L16.32 20.73Z"/>
+<path d="M62.67 22C62.67 24.54 59.5 25.17 55.69 25.17H29.02C23.3 25.17 18.23 24.22 13.78 22.95C12.72 22.32 12.72 21.68 13.78 21.05C18.23 19.78 23.3 18.83 29.02 18.83H55.69C59.5 18.83 62.67 19.46 62.67 22Z"/></g></svg>`;
+// glide: starts right at DAC, eases in slowly and settles a little past the middle
+const HX0=-34,HD=1.9,HE='cubic-bezier(.45,0,.2,1)',HT=T4+0.55;
+at(hpl,[{transform:`translateX(${px(HX0)}) scale(.7)`,opacity:0},{transform:`translateX(${px(HX0*0.92)}) scale(.85)`,opacity:1,offset:.12},{transform:'none',opacity:1}],HT,HD,HE);
+at(hfill,[{width:px(2),opacity:0},{width:px(4),opacity:1,offset:.12},{width:px(32),opacity:1}],HT,HD,HE);
+
 const cabin=crop(P4,'s4pre.png',0,200,390,844,2);
 at(cabin,[{transform:'translateY('+px(640)+')'},{transform:'none'}],T4+0.2,1.2,OUT);
 // sunset-side window seats light up one after another
