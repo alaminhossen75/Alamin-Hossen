@@ -227,7 +227,7 @@ const LB=labels.map(([l,x])=>{const s=mk('',P3);s.textContent=l;Object.assign(s.
 at(TR,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],11.25,0.6,OUT);
 LB.forEach((l,i)=>at(l,[{opacity:0},{opacity:1}],11.4+i*0.05,0.4));
 // scrub path: drag through clouds and sea, nudge back, then on to sunset
-const FR=[[10.6,0],[11.4,0],[12.1,kpos[0]],[12.4,kpos[0]],[13.5,kpos[1]],[14.0,kpos[1]],[15.4,kpos[2]],[16.3,kpos[2]],[18.2,kpos[3]],[30,kpos[3]]];
+const FR=[[10.6,0],[11.4,0],[12.1,kpos[0]],[12.4,kpos[0]],[13.5,kpos[1]],[14.0,kpos[1]],[15.4,kpos[2]],[16.3,kpos[2]],[17.8,kpos[3]],[30,kpos[3]]];
 const fmt=m=>{m=Math.round(m);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';};
 onFrame(t=>{if(t<10.5||t>20.5)return;const[f]=track(FR,t);
   knob.style.transform=`translate(${f*TW*K}px,0) translate(-50%,-50%) rotate(90deg) scale(${t<11.4?0.4+0.6*sstep(10.9,11.4,t):1})`;
