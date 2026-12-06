@@ -252,9 +252,24 @@ window.render = function (t) {
 
   // ticks: draw on clockwise, elapsed ones fade to grey; marker follows the remaining time
   const frac = 1 - remCont(t) / TOTALSEC;
+  // black (remaining) ticks are alive:
+  //  - every running second a soft wave runs from the marker round to 12 o'clock (dots swell + push outward)
+  //  - the dot next to the marker breathes with the seconds, the one being consumed shrinks into grey
+  //  - +1m: the dots that come back pop in one by one; paused: the ring dims and breathes slowly
+  const f60 = frac * 60, rt = runTime(t), ph = rt % 1;
+  const live = seg(t, 1.6, .5, eo) * (1 - pz);
+  const wave = f60 + eio(clamp(ph / .8)) * (60 - f60 + 4), wfade = 1 - seg(ph, .65, .3, eo);
+  const fA = (1 - remCont(PLUS - .01) / TOTALSEC) * 60;
   ticks.forEach((e, i) => {
-    const on = seg(t, .45 + i * .011, .3, eo), el = clamp(frac * 60 - i);
-    css(e, { opacity: on, transform: `scale(${lerp(.2, 1, on)})`, background: mixc('#111111', '#CDCDD2', el) });
+    const on = seg(t, .45 + i * .011, .3, eo), el = clamp(f60 - i), rem = 1 - el;
+    const g = Math.exp(-Math.pow(i + .5 - wave, 2) / (2 * 1.7 * 1.7)) * wfade * live * rem;
+    const nb = i === Math.ceil(f60) ? .28 * live * (.5 - .5 * Math.cos(ph * Math.PI * 2)) : 0;
+    const pd = (fA - i) * .045, pop = i < fA && i > f60 - 1 ? .7 * Math.exp(-Math.pow((t - PLUS - .15 - pd) / .14, 2)) : 0;
+    const consumed = 1 - .35 * clamp(f60 - i) * (1 - clamp(f60 - i - 1));
+    const breathe = 1 - pz * rem * (.3 + .2 * Math.sin((t - PAUSE) * Math.PI * 2 / 1.3));
+    const sc = lerp(.2, 1, on) * (1 + .85 * g + nb + pop) * consumed;
+    const a = -Math.PI / 2 + i / 60 * Math.PI * 2, push = 6 * g;
+    css(e, { opacity: on * breathe, transform: `translate(${Math.cos(a) * push}px,${Math.sin(a) * push}px) scale(${sc})`, background: el > .01 ? mixc('#111111', '#CDCDD2', el) : mixc('#111111', '#FF5A1F', Math.min(1, pop) * .7) });
   });
   const am = -Math.PI / 2 + frac * Math.PI * 2, mo = seg(t, 1.15, .5, eoe);
   css($('marker'), { left: (155 + Math.cos(am) * 138 - 7) + 'px', top: (155 + Math.sin(am) * 138 - 7) + 'px', opacity: mo, transform: `scale(${lerp(.3, 1, mo) * (1 + .35 * Math.exp(-Math.pow((t - PLUS - .3) / .25, 2)))})` });
