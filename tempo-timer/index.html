@@ -31,8 +31,7 @@ body{font-family:Geist,system-ui;color:#111;-webkit-font-smoothing:antialiased;
 .btn{border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);display:grid;place-items:center}
 .card{position:absolute;top:0;width:150px;height:150px;border-radius:26px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.03)}
 .pill{position:absolute;left:14px;top:14px;width:44px;height:26px;border-radius:13px;font:500 10px/26px GMono;letter-spacing:.08em;text-align:center}
-.tick{position:absolute;border-radius:2px}
-.knob{width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#111;display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.tick{position:absolute;border-radius:50%}
 svg{display:block}
 #touch{width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(110,110,120,.34);
   box-shadow:0 0 0 1.5px rgba(255,255,255,.7) inset,0 4px 10px rgba(0,0,0,.10);backdrop-filter:blur(2px)}
@@ -64,13 +63,11 @@ svg{display:block}
     <!-- dial -->
     <div id="dial" class="abs" style="left:46px;top:148px;width:310px;height:310px">
       <div id="face" class="abs" style="inset:0;border-radius:50%;background:#F7F7F7;box-shadow:0 18px 40px rgba(0,0,0,.08),0 2px 0 #fff inset"></div>
-      <svg id="band" class="abs" style="left:0;top:0;overflow:visible" width="310" height="310"><path id="bandTrack" fill="none" stroke="#EDEDED" stroke-width="28"/><path id="bandArc" fill="none" stroke="#B5E475" stroke-width="28" stroke-linecap="round"/></svg>
       <div id="ticks" class="abs" style="inset:0"></div>
-      <div id="knobEnd" class="abs knob"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B5E475" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
-      <div id="marker" class="abs knob"><svg width="14" height="14" viewBox="0 0 24 24" fill="#B5E475"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <div id="marker" class="abs" style="width:14px;height:14px;border-radius:50%;background:#FF5A1F;box-shadow:0 0 10px rgba(255,90,31,.5)"></div>
       <div class="abs" style="left:48px;top:48px;width:214px;height:214px;border-radius:50%;background:#F1F1F1;box-shadow:inset 0 2px 6px rgba(0,0,0,.04)"></div>
       <div class="abs mono" style="left:0;top:96px;width:310px;text-align:center;font-size:11px;letter-spacing:.14em;color:#8C8C8C;height:14px">
-        <span id="lblRun" class="abs" style="left:0;width:310px">REMAINING</span><span id="lblPause" class="abs" style="left:0;width:310px;color:#5E9A2A">PAUSED</span></div>
+        <span id="lblRun" class="abs" style="left:0;width:310px">REMAINING</span><span id="lblPause" class="abs" style="left:0;width:310px;color:#FF5A1F">PAUSED</span></div>
       <div id="cd" class="abs num" style="left:0;top:118px;width:310px;text-align:center;font-size:78px;line-height:78px"></div>
       <div class="abs mono" style="left:0;top:214px;width:310px;display:flex;justify-content:center;align-items:center;gap:6px;font-size:12px;color:#8C8C8C">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
@@ -79,10 +76,10 @@ svg{display:block}
     <!-- controls -->
     <div id="b1" class="abs btn" style="left:70px;top:490px;width:56px;height:56px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
     <div id="b2" class="abs" style="left:163px;top:480px;width:76px;height:76px">
-      <div id="glow" class="abs" style="inset:0;border-radius:50%;box-shadow:0 14px 28px -4px rgba(130,190,70,.40),0 4px 8px rgba(130,190,70,.22)"></div>
-      <div class="abs" style="inset:0;border-radius:50%;background:#B5E475;box-shadow:0 1px 2px rgba(70,110,30,.15)"></div>
-      <svg id="icPause" class="abs" style="left:24px;top:24px" width="28" height="28" viewBox="0 0 24 24" fill="#111"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
-      <svg id="icPlay" class="abs" style="left:24px;top:24px" width="28" height="28" viewBox="0 0 24 24" fill="#111"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>
+      <div id="glow" class="abs" style="inset:0;border-radius:50%;box-shadow:0 14px 28px -4px rgba(255,90,31,.30),0 4px 8px rgba(255,90,31,.18)"></div>
+      <div class="abs" style="inset:0;border-radius:50%;background:#FF5A1F;box-shadow:0 1px 2px rgba(184,58,14,.12)"></div>
+      <svg id="icPause" class="abs" style="left:24px;top:24px" width="28" height="28" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      <svg id="icPlay" class="abs" style="left:24px;top:24px" width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>
     </div>
     <div id="b3" class="abs btn" style="left:276px;top:490px;width:56px;height:56px;font:500 14px GMono">+1m</div>
     <!-- alarms -->
@@ -169,10 +166,9 @@ const onSlots = makeRoll($('onCount'), 1);
 // ------------------------------------------------------------------ dial ticks
 const ticks = [];
 for (let i = 0; i < 60; i++) {
-  const a = -Math.PI / 2 + i / 60 * Math.PI * 2;
+  const d = i % 5 === 0 ? 6 : 3.5, a = -Math.PI / 2 + i / 60 * Math.PI * 2;
   const e = document.createElement('div'); e.className = 'tick';
-  e._major = i % 5 === 0; e._a = a;
-  css(e, { left: (155 + Math.cos(a) * 138) + 'px', top: (155 + Math.sin(a) * 138) + 'px' });
+  css(e, { width: d + 'px', height: d + 'px', left: (155 + Math.cos(a) * 138 - d / 2) + 'px', top: (155 + Math.sin(a) * 138 - d / 2) + 'px' });
   $('ticks').appendChild(e); ticks.push(e);
 }
 
@@ -271,29 +267,15 @@ window.render = function (t) {
     const pd = (fA - i) * .045, pop = i < fA && i > f60 - 1 ? .7 * Math.exp(-Math.pow((t - PLUS - .15 - pd) / .14, 2)) : 0;
     const consumed = 1 - .35 * clamp(f60 - i) * (1 - clamp(f60 - i - 1));
     const breathe = 1 - pz * rem * (.3 + .2 * Math.sin((t - PAUSE) * Math.PI * 2 / 1.3));
-    const sc = lerp(.2, 1, on) * (1 + .6 * g + nb + pop * .6) * consumed;
-    const a = e._a, push = 2 * g;
-    // remaining = short radial line inside the green band; elapsed = small grey dot on the track
-    const d = e._major ? 5 : 3.5, w = lerp(2, d, el), h = lerp(e._major ? 13 : 10, d, el), rad = lerp(1, d / 2, el);
-    css(e, { width: w + 'px', height: h + 'px', marginLeft: -w / 2 + 'px', marginTop: -h / 2 + 'px', borderRadius: rad + 'px', opacity: on * breathe,
-      transform: `translate(${Math.cos(a) * push}px,${Math.sin(a) * push}px) rotate(${a + Math.PI / 2}rad) scale(${sc})`,
-      background: el > .01 ? mixc('#5E9A2A', '#C9C9CE', el) : mixc('#5E9A2A', '#1F3A0C', Math.min(1, g * 1.2 + pop)) });
+    const sc = lerp(.2, 1, on) * (1 + .85 * g + nb + pop) * consumed;
+    const a = -Math.PI / 2 + i / 60 * Math.PI * 2, push = 6 * g;
+    css(e, { opacity: on * breathe, transform: `translate(${Math.cos(a) * push}px,${Math.sin(a) * push}px) scale(${sc})`, background: el > .01 ? mixc('#111111', '#CDCDD2', el) : mixc('#111111', '#FF5A1F', Math.min(1, pop) * .7) });
   });
   const am = -Math.PI / 2 + frac * Math.PI * 2, mo = seg(t, 1.15, .5, eoe);
-  const pr = press(t);
-  const kp = 1 + .18 * Math.exp(-Math.pow((t - PLUS - .3) / .25, 2)) + .1 * pr * (Math.abs(t - TAPS[1]) < .4 || Math.abs(t - TAPS[2]) < .4 ? 1 : 0);
-  css($('marker'), { left: (155 + Math.cos(am) * 138) + 'px', top: (155 + Math.sin(am) * 138) + 'px', opacity: mo, transform: `scale(${back(clamp(mo)) * kp})` });
-  // green band: draws on from 12 o'clock with the intro, then always runs from the knob to 12 o'clock
-  const bo = seg(t, .6, 1.0, eio), a0 = lerp(-Math.PI / 2 + Math.PI * 2 - .001, am, bo), a1 = -Math.PI / 2 + Math.PI * 2;
-  const P = a => (155 + Math.cos(a) * 138).toFixed(2) + ' ' + (155 + Math.sin(a) * 138).toFixed(2);
-  $('bandArc').setAttribute('d', `M ${P(a0)} A 138 138 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${P(a1)}`);
-  $('bandArc').style.opacity = clamp((t - .6) / .2) * (1 - .35 * pz);
-  $('bandTrack').setAttribute('d', `M ${P(-Math.PI / 2)} A 138 138 0 1 1 ${P(-Math.PI / 2 + Math.PI * 2 - .0001)}`);
-  $('bandTrack').style.opacity = seg(t, .35, .6, eo);
-  const ke = seg(t, 1.0, .5, eoe);
-  css($('knobEnd'), { left: '155px', top: '17px', opacity: ke, transform: `scale(${back(clamp(ke))})` });
+  css($('marker'), { left: (155 + Math.cos(am) * 138 - 7) + 'px', top: (155 + Math.sin(am) * 138 - 7) + 'px', opacity: mo, transform: `scale(${lerp(.3, 1, mo) * (1 + .35 * Math.exp(-Math.pow((t - PLUS - .3) / .25, 2)))})` });
 
   // buttons react to taps
+  const pr = press(t);
   $('b3').style.transform += ` scale(${1 - .1 * (Math.abs(t - TAPS[0]) < .4 ? pr : 0)})`;
   const pb = Math.abs(t - TAPS[1]) < .4 || Math.abs(t - TAPS[2]) < .4 ? pr : 0;
   $('b2').style.transform += ` scale(${1 - .09 * pb})`;
